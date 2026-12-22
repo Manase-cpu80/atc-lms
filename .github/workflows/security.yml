@@ -19,8 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.110.0 semgrep scan --config p/java --config p/secrets --error --metrics=off /src
-  dependencies:
+    
+    dependencies:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.0.0 scan source -r /src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
+      - run: docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.0.0 scan source -L /src/target/bom.json
