@@ -1,0 +1,12 @@
+:root { --navy: #111750; --sage: #B9DDA4; --forest: #37713A; --gold: #F4CE45; --mist: #F7F9F5;
+  --tblr-primary: #111750; --tblr-primary-rgb: 17, 23, 80; --tblr-success: #37713A; --tblr-body-bg: #F7F9F5; --tblr-link-color: #111750; }
+body { background: var(--mist); }
+h1 { color: var(--navy); }
+.alert-gold { background: #FCF0C2; border-color: var(--gold); color: var(--navy); display: block; }
+.shell { display: flex; min-height: 100vh; }
+.side { width: 220px; background: var(--navy); color: #d9dcf0; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.side strong { color: #fff; margin-bottom: 1rem; }
+.side a, .side span { padding: .5rem .75rem; border-radius: 8px; }
+.side a.active { background: var(--sage); color: var(--navy); text-decoration: none; }
+.side form { margin-top: auto; }
+@media (max-width: 640px) { .shell { flex-direction: column; } .side { width: 100%; } }

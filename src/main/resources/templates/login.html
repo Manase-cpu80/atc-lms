@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="d-flex flex-column"><main class="container container-tight py-5">
+<h1 class="text-center">ATC Learning</h1>
+<form class="card card-body" th:action="@{/login}" method="post">
+  <div class="alert alert-gold" th:if="${param.error}">&#9888; Wrong email or password.</div>
+  <div class="alert alert-success" th:if="${param.registered}">Account created. Sign in.</div>
+  <label class="form-label" for="username">Email</label><input class="form-control mb-3" id="username" name="username" type="email" required>
+  <label class="form-label" for="password">Password</label><input class="form-control mb-3" id="password" name="password" type="password" required>
+  <button class="btn btn-primary w-100">Sign in</button>
+</form>
+<p class="text-center mt-3">New student? <a th:href="@{/register}">Create an account</a></p>
+</main></body>
+</html>
