@@ -17,7 +17,9 @@ public class WebController {
     }
 
     @GetMapping("/login")
-    String login() { return "login"; }
+    String login() {
+        return "login";
+    }
 
     @GetMapping("/register")
     String registerPage(Model model) {

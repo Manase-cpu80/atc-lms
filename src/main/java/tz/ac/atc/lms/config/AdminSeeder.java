@@ -14,8 +14,11 @@ class AdminSeeder implements CommandLineRunner {
     private final String email;
     private final String password;
 
-    AdminSeeder(UserRepository users, PasswordEncoder encoder,
-                @Value("${ADMIN_EMAIL:}") String email, @Value("${ADMIN_PASSWORD:}") String password) {
+    AdminSeeder(
+            UserRepository users,
+            PasswordEncoder encoder,
+            @Value("${ADMIN_EMAIL:}") String email,
+            @Value("${ADMIN_PASSWORD:}") String password) {
         this.users = users;
         this.encoder = encoder;
         this.email = email.strip().toLowerCase(java.util.Locale.ROOT);
