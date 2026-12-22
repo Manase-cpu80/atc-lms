@@ -18,8 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.110.0 semgrep scan --config p/java --config p/secrets --error --metrics=off /src
-        
+      - run: docker run --rm -v "$PWD:/src:ro" semgrep/semgrep:1.110.0 semgrep scan --config p/java --config p/secrets --error --metrics=off /src     
+  
+  
   dependencies:
     runs-on: ubuntu-latest
     steps:
