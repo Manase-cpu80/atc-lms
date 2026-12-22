@@ -31,4 +31,4 @@ jobs:
           java-version: 21
           cache: maven
       - run: mvn -B org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom
-      - run: docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.0.0 scan source -L /src/target/bom.json
+      - run: docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.0.0 scan source --sbom=/src/target/bom.json
