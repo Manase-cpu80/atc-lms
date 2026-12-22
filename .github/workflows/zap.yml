@@ -1,0 +1,17 @@
+# Run by hand from the Actions tab, and only against a site you own.
+name: ZAP scan
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Address of your hosted app
+        required: true
+permissions:
+  contents: read
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TARGET: ${{ inputs.url }}
+        run: docker run --rm ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t "$TARGET" -I
