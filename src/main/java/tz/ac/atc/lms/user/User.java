@@ -7,16 +7,20 @@ import java.util.List;
 @Table(name = "users")
 @DiscriminatorColumn(name = "role")
 public abstract class User {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @Column(nullable = false)
     private String name;
+
     @Column(nullable = false, unique = true)
     private String email;
+
     @Column(nullable = false)
     private String passwordHash;
 
-    protected User() { }
+    protected User() {}
 
     protected User(String name, String email, String passwordHash) {
         this.name = name;
@@ -25,10 +29,22 @@ public abstract class User {
     }
 
     public abstract String role();
+
     public abstract List<String> menu();
 
-    public String dashboardPath() { return "/" + role().toLowerCase(java.util.Locale.ROOT); }
-    public String getName() { return name; }
-    public String getEmail() { return email; }
-    public String getPasswordHash() { return passwordHash; }
+    public String dashboardPath() {
+        return "/" + role().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
+    }
 }
