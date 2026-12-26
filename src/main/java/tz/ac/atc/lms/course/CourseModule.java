@@ -47,7 +47,8 @@ public class CourseModule {
 
     public Lesson addReadingLesson(String lessonTitle, String content) {
         Lesson lesson =
-                new Lesson(lessonTitle, LessonType.READING, content, null, lessons.size() + 1, this);
+                new Lesson(
+                        lessonTitle, LessonType.READING, content, null, lessons.size() + 1, this);
         lessons.add(lesson);
         return lesson;
     }

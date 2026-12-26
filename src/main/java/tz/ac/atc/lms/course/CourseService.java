@@ -27,7 +27,7 @@ public class CourseService {
     public CourseModule addModule(Long courseId, Instructor actor, String moduleTitle) {
         Course course = requireOwnedCourse(courseId, actor);
         CourseModule module = course.addModule(moduleTitle);
-        courses.saveAndFlush(course);
+        courses.flush();
         return module;
     }
 
@@ -38,7 +38,7 @@ public class CourseService {
         Course course = requireOwnedCourse(courseId, actor);
         CourseModule module = findModule(course, moduleId);
         Lesson lesson = module.addReadingLesson(lessonTitle, content);
-        courses.saveAndFlush(course);
+        courses.flush();
         return lesson;
     }
 
@@ -49,7 +49,7 @@ public class CourseService {
         Course course = requireOwnedCourse(courseId, actor);
         CourseModule module = findModule(course, moduleId);
         Lesson lesson = module.addVideoLesson(lessonTitle, videoUrl);
-        courses.saveAndFlush(course);
+        courses.flush();
         return lesson;
     }
 
@@ -75,7 +75,9 @@ public class CourseService {
         Course course =
                 courses.findById(courseId)
                         .orElseThrow(
-                                () -> new IllegalArgumentException("Course not found: " + courseId));
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Course not found: " + courseId));
         if (actor == null
                 || actor.getId() == null
                 || !course.getInstructor().getId().equals(actor.getId())) {

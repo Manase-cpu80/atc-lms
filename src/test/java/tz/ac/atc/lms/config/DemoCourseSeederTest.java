@@ -71,9 +71,7 @@ class DemoCourseSeederTest {
         seeder.run();
 
         Course course =
-                courseRepository
-                        .findByTitle("Introduction to Biomedical Equipment")
-                        .orElseThrow();
+                courseRepository.findByTitle("Introduction to Biomedical Equipment").orElseThrow();
         assertTrue(course.isPublished());
         assertEquals(INSTRUCTOR_EMAIL, course.getInstructor().getEmail());
         assertEquals(
@@ -146,12 +144,9 @@ class DemoCourseSeederTest {
 
         assertEquals(1, courseRepository.count());
         Course course =
-                courseRepository
-                        .findByTitle("Introduction to Biomedical Equipment")
-                        .orElseThrow();
+                courseRepository.findByTitle("Introduction to Biomedical Equipment").orElseThrow();
         assertEquals(3, course.getModules().size());
-        int totalLessons =
-                course.getModules().stream().mapToInt(m -> m.getLessons().size()).sum();
+        int totalLessons = course.getModules().stream().mapToInt(m -> m.getLessons().size()).sum();
         assertEquals(6, totalLessons);
     }
 
