@@ -25,6 +25,32 @@ public class UserService implements UserDetailsService {
         return true;
     }
 
+    /**
+     * Finds an existing instructor by email or creates one with the given credentials.
+     *
+     * @throws IllegalStateException if the email belongs to a non-instructor account
+     */
+    @Transactional
+    public Instructor ensureInstructor(String name, String email, String rawPassword) {
+        String normalised = normalise(email);
+        return users.findByEmail(normalised)
+                .map(
+                        existing -> {
+                            if (existing instanceof Instructor instructor) {
+                                return instructor;
+                            }
+                            throw new IllegalStateException(
+                                    "Account " + normalised + " is not an instructor");
+                        })
+                .orElseGet(
+                        () ->
+                                users.save(
+                                        new Instructor(
+                                                name.strip(),
+                                                normalised,
+                                                encoder.encode(rawPassword))));
+    }
+
     public User findByEmail(String email) {
         return users.findByEmail(normalise(email))
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));

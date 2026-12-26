@@ -36,6 +36,10 @@ public abstract class User {
         return "/" + role().toLowerCase(java.util.Locale.ROOT);
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public String getName() {
         return name;
     }
