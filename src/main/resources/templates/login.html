@@ -1,15 +1,1 @@
-<!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body class="d-flex flex-column"><main class="container container-tight py-5">
-<h1 class="text-center">ATC Learning</h1>
-<form class="card card-body" th:action="@{/login}" method="post">
-  <div class="alert alert-gold" th:if="${param.error}">&#9888; Wrong email or password.</div>
-  <div class="alert alert-success" th:if="${param.registered}">Account created. Sign in.</div>
-  <label class="form-label" for="username">Email</label><input class="form-control mb-3" id="username" name="username" type="email" required>
-  <label class="form-label" for="password">Password</label><input class="form-control mb-3" id="password" name="password" type="password" required>
-  <button class="btn btn-primary w-100">Sign in</button>
-</form>
-<p class="text-center mt-3">New student? <a th:href="@{/register}">Create an account</a></p>
-</main></body>
-</html>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in | ATC Learning</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body class="auth-page"><section class="brand-panel"><div class="brand-copy"><a class="brand" th:href="@{/}">ATC Learning</a><h1>Learn today.<br>Lead tomorrow.</h1><p>Your place to grow, connect and build what comes next.</p></div><svg class="waves" viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 300 C130 130 180 420 340 260 S560 120 730 270"/><path class="gold-wave" d="M-30 360 C110 200 220 470 370 310 S560 210 730 350"/><path d="M-30 420 C120 250 230 520 390 370 S590 260 730 430"/></svg></section><main class="auth-main"><div class="auth-card"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to your account</h2><p class="muted">Use your ATC Learning account to continue.</p><div class="notice" th:if="${param.error}">Email or password is incorrect.</div><div class="notice success" th:if="${param.registered}">Account created. Sign in to continue.</div><form th:action="@{/login}" method="post"><label for="username">Email</label><input id="username" name="username" type="email" autocomplete="email" required><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><button type="submit">Sign in</button></form><p class="switch-link">New to ATC Learning? <a th:href="@{/register}">Create an account</a></p></div></main></body></html>

@@ -7,4 +7,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
+
+    @org.springframework.data.jpa.repository.Query(
+            "select count(s) > 0 from Student s where s.registrationNumber = :number")
+    boolean existsStudentNumber(
+            @org.springframework.data.repository.query.Param("number") String number);
+
+    @org.springframework.data.jpa.repository.Query(
+            "select count(i) > 0 from Instructor i where i.staffNumber = :number")
+    boolean existsInstructorNumber(
+            @org.springframework.data.repository.query.Param("number") String number);
+
+    java.util.List<Instructor> findAllByApprovedFalse();
 }

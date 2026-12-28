@@ -1,15 +1,1 @@
-<!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body class="d-flex flex-column"><main class="container container-tight py-5">
-<h1 class="text-center">Create a student account</h1>
-<form class="card card-body" th:action="@{/register}" th:object="${form}" method="post">
-  <div class="alert alert-gold" th:if="${#fields.hasErrors('*')}"><div th:each="e : ${#fields.errors('*')}" th:text="${e}"></div></div>
-  <label class="form-label" for="name">Full name</label><input class="form-control mb-3" th:field="*{name}" required>
-  <label class="form-label" for="email">Email</label><input class="form-control mb-3" type="email" th:field="*{email}" required>
-  <label class="form-label" for="password">Password</label><input class="form-control mb-3" type="password" th:field="*{password}" minlength="8" required>
-  <button class="btn btn-primary w-100">Register</button>
-</form>
-<p class="text-center mt-3"><a th:href="@{/login}">Back to sign in</a></p>
-</main></body>
-</html>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account | ATC Learning</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body class="auth-page"><section class="brand-panel"><div class="brand-copy"><a class="brand" th:href="@{/}">ATC Learning</a><h1>Make space<br>for your next step.</h1><p>Join a learning community built around possibility.</p></div><svg class="waves" viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 300 C130 130 180 420 340 260 S560 120 730 270"/><path class="gold-wave" d="M-30 360 C110 200 220 470 370 310 S560 210 730 350"/><path d="M-30 420 C120 250 230 520 390 370 S590 260 730 430"/></svg></section><main class="auth-main"><div class="auth-card"><span class="eyebrow">GET STARTED</span><h2>Create your account</h2><p class="muted">Tell us a little about yourself to begin.</p><form th:action="@{/register}" th:object="${form}" method="post"><div class="notice" th:if="${#fields.hasErrors('*')}" th:each="e : ${#fields.errors('*')}" th:text="${e}"></div><label for="name">Full name</label><input id="name" th:field="*{name}" autocomplete="name" required><label for="email">Email</label><input id="email" type="email" th:field="*{email}" autocomplete="email" required><label for="password">Password</label><input id="password" type="password" th:field="*{password}" minlength="8" autocomplete="new-password" required><button type="submit">Create account</button></form><p class="switch-link">Already registered? <a th:href="@{/login}">Sign in</a></p></div></main></body></html>
