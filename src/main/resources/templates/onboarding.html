@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Set up your account | ATC Learning</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+  <section class="brand-panel">
+    <canvas class="wave-canvas" aria-hidden="true"></canvas>
+    <div class="brand-copy">
+      <a class="brand" th:href="@{/}">ATC Learning</a>
+      <h1>Your learning<br>starts here.</h1>
+      <p>Set up your profile so we can take you to the right place.</p>
+    </div>
+  </section>
+  <main class="auth-main">
+    <div class="auth-card onboarding-card">
+      <span class="eyebrow">ONE LAST STEP</span>
+      <h2>Set up your profile</h2>
+      <p class="muted">Choose how you’ll use ATC Learning.</p>
+      <form th:action="@{/onboarding}" th:object="${form}" method="post">
+        <div class="notice" th:if="${#fields.hasErrors('*')}" th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
+        <label for="role">I am a</label>
+        <select id="role" th:field="*{role}" required>
+          <option value="">Choose one</option>
+          <option value="STUDENT">Student</option>
+          <option value="LECTURER">Lecturer</option>
+        </select>
+        <label for="department">Department</label>
+        <input id="department" th:field="*{department}" required>
+        <label for="phone">Phone</label>
+        <input id="phone" th:field="*{phone}" type="tel" required>
+        <div id="student-fields">
+          <label for="registrationNumber">Registration number</label>
+          <input id="registrationNumber" th:field="*{registrationNumber}">
+          <label for="programme">Programme</label>
+          <input id="programme" th:field="*{programme}">
+          <div class="two-fields">
+            <div>
+              <label for="ntaLevel">NTA level</label>
+              <input id="ntaLevel" th:field="*{ntaLevel}" type="number" min="1" max="8">
+            </div>
+            <div>
+              <label for="yearOfStudy">Year of study</label>
+              <input id="yearOfStudy" th:field="*{yearOfStudy}" type="number" min="1" max="8">
+            </div>
+          </div>
+        </div>
+        <div id="lecturer-fields">
+          <label for="staffNumber">Staff number</label>
+          <input id="staffNumber" th:field="*{staffNumber}">
+          <label for="title">Title</label>
+          <input id="title" th:field="*{title}">
+        </div>
+        <button type="submit">Finish setup</button>
+      </form>
+    </div>
+  </main>
+  <script th:src="@{/js/wave-background.js}" defer></script>
+  <script>
+    const role = document.getElementById("role");
+    function showFields() {
+      const student = role.value === "STUDENT";
+      document.getElementById("student-fields").hidden = !student;
+      document.getElementById("lecturer-fields").hidden = role.value !== "LECTURER";
+      document.querySelectorAll("#student-fields input").forEach(x => x.required = student);
+      document.querySelectorAll("#lecturer-fields input").forEach(x => x.required = role.value === "LECTURER");
+    }
+    role.addEventListener("change", showFields);
+    showFields();
+  </script>
+</body>
+</html>

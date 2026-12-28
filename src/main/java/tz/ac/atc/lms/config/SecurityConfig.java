@@ -1,19 +1,29 @@
 package tz.ac.atc.lms.config;
 
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 public class SecurityConfig {
+    private static final ConcurrentHashMap<String, Attempt> ATTEMPTS = new ConcurrentHashMap<>();
+
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(
                         a ->
-                                a.requestMatchers("/login", "/register", "/css/**", "/error")
+                                a.requestMatchers("/login", "/register", "/css/**", "/js/**", "/error")
                                         .permitAll()
+                                        .requestMatchers("/onboarding", "/approval")
+                                        .authenticated()
                                         .requestMatchers("/student/**")
                                         .hasRole("STUDENT")
                                         .requestMatchers("/instructor/**")
@@ -22,9 +32,82 @@ public class SecurityConfig {
                                         .hasRole("ADMIN")
                                         .anyRequest()
                                         .authenticated())
-                .formLogin(f -> f.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
+                .formLogin(
+                        f ->
+                                f.loginPage("/login")
+                                        .successHandler(
+                                                (request, response, authentication) -> {
+                                                    ATTEMPTS.remove(
+                                                            authentication
+                                                                    .getName()
+                                                                    .toLowerCase(
+                                                                            java.util.Locale.ROOT));
+                                                    response.sendRedirect("/");
+                                                })
+                                        .failureHandler(
+                                                (request, response, exception) -> {
+                                                    String key = request.getParameter("username");
+                                                    if (key != null)
+                                                        ATTEMPTS.compute(
+                                                                key.strip()
+                                                                        .toLowerCase(
+                                                                                java.util.Locale
+                                                                                        .ROOT),
+                                                                (k, old) -> {
+                                                                    Attempt current =
+                                                                            old == null
+                                                                                            || Instant
+                                                                                                    .now()
+                                                                                                    .isAfter(
+                                                                                                            old.until)
+                                                                                    ? new Attempt(
+                                                                                            0,
+                                                                                            Instant
+                                                                                                    .EPOCH)
+                                                                                    : old;
+                                                                    return current.count + 1 >= 5
+                                                                            ? new Attempt(
+                                                                                    5,
+                                                                                    Instant.now()
+                                                                                            .plusSeconds(
+                                                                                                    900))
+                                                                            : new Attempt(
+                                                                                    current.count
+                                                                                            + 1,
+                                                                                    current.until);
+                                                                });
+                                                    response.sendRedirect("/login?error");
+                                                })
+                                        .permitAll())
                 .logout(l -> l.logoutSuccessUrl("/login?logout"))
+                .addFilterBefore(
+                        new LoginThrottleFilter(), UsernamePasswordAuthenticationFilter.class)
                 .build();
+    }
+
+    private record Attempt(int count, Instant until) {}
+
+    private static class LoginThrottleFilter
+            extends org.springframework.web.filter.OncePerRequestFilter {
+        @Override
+        protected void doFilterInternal(
+                HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            if ("POST".equals(request.getMethod()) && "/login".equals(request.getServletPath())) {
+                String key = request.getParameter("username");
+                Attempt attempt =
+                        key == null
+                                ? null
+                                : ATTEMPTS.get(key.strip().toLowerCase(java.util.Locale.ROOT));
+                if (attempt != null && Instant.now().isBefore(attempt.until)) {
+                    response.sendRedirect("/login?error");
+                    return;
+                }
+                if (attempt != null)
+                    ATTEMPTS.remove(key.strip().toLowerCase(java.util.Locale.ROOT));
+            }
+            chain.doFilter(request, response);
+        }
     }
 
     @Bean

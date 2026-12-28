@@ -1,86 +1,38 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create account | ATC Learning</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
 <body class="auth-page">
-<canvas class="wave-canvas" aria-hidden="true"></canvas>
-<main class="auth-shell"><div class="auth-panel">
-<h1 class="auth-brand">Create a student account</h1>
-<form class="card card-body" th:action="@{/register}" th:object="${form}" method="post">
-  <div class="alert alert-gold" th:if="${#fields.hasErrors('*')}"><div th:each="e : ${#fields.errors('*')}" th:text="${e}"></div></div>
-  <label class="form-label" for="name">Full name</label><input class="form-control mb-3" th:field="*{name}" required>
-  <label class="form-label" for="email">Email</label><input class="form-control mb-3" type="email" th:field="*{email}" required>
-  <label class="form-label" for="password">Password</label><input class="form-control mb-3" type="password" th:field="*{password}" minlength="8" required>
-  <button class="btn btn-primary w-100">Register</button>
-</form>
-<p class="auth-foot"><a th:href="@{/login}">Back to sign in</a></p>
-</div></main>
-<script>
-(() => {
-  const canvas = document.querySelector('.wave-canvas');
-  const ctx = canvas.getContext('2d');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let width = 0, height = 0, frame = 0, start = performance.now();
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth; height = window.innerHeight;
-    canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
-    canvas.style.width = width+'px'; canvas.style.height = height+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    draw(reduced.matches ? 0 : (performance.now()-start)/1000);
-  }
-  function ribbon(t, base, amp, phase, speed, color, thickness) {
-    const step = Math.max(12,width/80);
-    ctx.beginPath();
-    for (let x=-step;x<=width+step;x+=step) {
-      const u=x/width;
-      const y=base+Math.sin(u*Math.PI*2.1+t*speed+phase)*amp
-        +Math.sin(u*Math.PI*5.2-t*speed*.43+phase*1.7)*amp*.34
-        +Math.cos(u*Math.PI*8.4+t*speed*.21+phase)*amp*.12;
-      x===-step ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.lineTo(width+step,base+amp*2); ctx.lineTo(-step,base+amp*2); ctx.closePath();
-    const g=ctx.createLinearGradient(0,base-amp*2,width,base+amp*2);
-    g.addColorStop(0,'rgba(185,221,164,0)');
-    g.addColorStop(.24,color);
-    g.addColorStop(.68,color.replace(/[\d.]+\)$/, '0.16)'));
-    g.addColorStop(1,'rgba(244,206,69,0)');
-    ctx.fillStyle=g; ctx.fill();
-    ctx.beginPath();
-    for (let x=-step;x<=width+step;x+=step) {
-      const u=x/width;
-      const y=base+Math.sin(u*Math.PI*2.1+t*speed+phase)*amp
-        +Math.sin(u*Math.PI*5.2-t*speed*.43+phase*1.7)*amp*.34
-        +Math.cos(u*Math.PI*8.4+t*speed*.21+phase)*amp*.12;
-      x===-step ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.lineWidth=thickness; ctx.strokeStyle=color; ctx.shadowBlur=thickness*2.4;
-    ctx.shadowColor=color; ctx.stroke(); ctx.shadowBlur=0;
-  }
-  function draw(t) {
-    ctx.clearRect(0,0,width,height); ctx.fillStyle='#111750'; ctx.fillRect(0,0,width,height);
-    ribbon(t,height*.17,height*.09,.2,.16,'rgba(185,221,164,0.18)',2);
-    ribbon(t,height*.31,height*.11,1.4,.11,'rgba(185,221,164,0.13)',3);
-    ribbon(t,height*.47,height*.13,2.8,.14,'rgba(244,206,69,0.12)',2);
-    ribbon(t,height*.58,height*.10,4.1,.09,'rgba(185,221,164,0.20)',4);
-    ribbon(t,height*.72,height*.14,5.3,.12,'rgba(185,221,164,0.11)',3);
-    ribbon(t,height*.86,height*.09,6.2,.17,'rgba(244,206,69,0.10)',2);
-  }
-  function animate(now) {
-    if(!reduced.matches&&!document.hidden){
-      draw((now-start)/1000); frame=requestAnimationFrame(animate);
-    }
-  }
-  function syncAnimation(){
-    cancelAnimationFrame(frame);
-    if(reduced.matches) draw(0);
-    else if(!document.hidden) frame=requestAnimationFrame(animate);
-  }
-  window.addEventListener('resize',resize);
-  document.addEventListener('visibilitychange',syncAnimation);
-  reduced.addEventListener?.('change',syncAnimation);
-  resize(); syncAnimation();
-})();
-</script>
+  <section class="brand-panel">
+    <canvas class="wave-canvas" aria-hidden="true"></canvas>
+    <div class="brand-copy">
+      <a class="brand" th:href="@{/}">ATC Learning</a>
+      <h1>Make space<br>for your next step.</h1>
+      <p>Join a learning community built around possibility.</p>
+    </div>
+  </section>
+  <main class="auth-main">
+    <div class="auth-card">
+      <span class="eyebrow">GET STARTED</span>
+      <h2>Create your account</h2>
+      <p class="muted">Tell us a little about yourself to begin.</p>
+      <form th:action="@{/register}" th:object="${form}" method="post">
+        <div class="notice" th:if="${#fields.hasErrors('*')}" th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
+        <label for="name">Full name</label>
+        <input id="name" th:field="*{name}" autocomplete="name" required>
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" th:field="*{password}" minlength="8" autocomplete="new-password" required>
+        <button type="submit">Create account</button>
+      </form>
+      <p class="switch-link">Already registered? <a th:href="@{/login}">Sign in</a></p>
+    </div>
+  </main>
+  <script th:src="@{/js/wave-background.js}" defer></script>
 </body>
-</html>
 </html>

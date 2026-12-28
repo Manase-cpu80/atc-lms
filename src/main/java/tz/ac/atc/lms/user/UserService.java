@@ -16,13 +16,111 @@ public class UserService implements UserDetailsService {
         this.encoder = encoder;
     }
 
-    /** Public registration only ever creates students. Returns false if the email is taken. */
+    /** Public registration creates an account without granting an application role. */
     @Transactional
     public boolean registerStudent(RegistrationForm form) {
         String email = normalise(form.email());
         if (users.existsByEmail(email)) return false;
-        users.save(new Student(form.name().strip(), email, encoder.encode(form.password())));
+        users.save(new PendingUser(form.name().strip(), email, encoder.encode(form.password())));
         return true;
+    }
+
+    @Transactional
+    public void completeOnboarding(String email, OnboardingForm form) {
+        User user = findByEmail(email);
+        if (!(user instanceof PendingUser))
+            throw new IllegalStateException("Onboarding is unavailable");
+        String role = form.role().strip().toUpperCase(Locale.ROOT);
+        User replacement;
+        if (role.equals("STUDENT")) {
+            if (form.registrationNumber() == null
+                    || form.registrationNumber().isBlank()
+                    || form.programme() == null
+                    || form.programme().isBlank()
+                    || form.ntaLevel() == null
+                    || form.yearOfStudy() == null)
+                throw new IllegalArgumentException("Complete all student fields");
+            String number = form.registrationNumber().strip();
+            if (users.existsStudentNumber(number))
+                throw new IllegalArgumentException("Registration number already exists");
+            replacement =
+                    new Student(
+                            user.getName(),
+                            user.getEmail(),
+                            user.getPasswordHash(),
+                            number,
+                            form.department().strip(),
+                            form.programme().strip(),
+                            form.ntaLevel(),
+                            form.yearOfStudy(),
+                            form.phone().strip());
+        } else if (role.equals("LECTURER")) {
+            if (form.staffNumber() == null
+                    || form.staffNumber().isBlank()
+                    || form.title() == null
+                    || form.title().isBlank())
+                throw new IllegalArgumentException("Complete all lecturer fields");
+            String number = form.staffNumber().strip();
+            if (users.existsInstructorNumber(number))
+                throw new IllegalArgumentException("Staff number already exists");
+            replacement =
+                    new Instructor(
+                            user.getName(),
+                            user.getEmail(),
+                            user.getPasswordHash(),
+                            number,
+                            form.department().strip(),
+                            form.title().strip(),
+                            form.phone().strip(),
+                            false);
+        } else {
+            throw new IllegalArgumentException("Choose Student or Lecturer");
+        }
+        users.delete(user);
+        users.flush();
+        users.save(replacement);
+    }
+
+    @Transactional
+    public void approveLecturer(long id, boolean approve) {
+        Instructor instructor =
+                users.findById(id)
+                        .filter(Instructor.class::isInstance)
+                        .map(Instructor.class::cast)
+                        .orElseThrow();
+        if (approve) instructor.approve();
+        else users.delete(instructor);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.List<Instructor> pendingLecturers() {
+        return users.findAllByApprovedFalse();
+    }
+
+    /**
+     * Finds an existing instructor by email or creates one with the given credentials.
+     *
+     * @throws IllegalStateException if the email belongs to a non-instructor account
+     */
+    @Transactional
+    public Instructor ensureInstructor(String name, String email, String rawPassword) {
+        String normalised = normalise(email);
+        return users.findByEmail(normalised)
+                .map(
+                        existing -> {
+                            if (existing instanceof Instructor instructor) {
+                                return instructor;
+                            }
+                            throw new IllegalStateException(
+                                    "Account " + normalised + " is not an instructor");
+                        })
+                .orElseGet(
+                        () ->
+                                users.save(
+                                        new Instructor(
+                                                name.strip(),
+                                                normalised,
+                                                encoder.encode(rawPassword))));
     }
 
     public User findByEmail(String email) {
@@ -33,9 +131,13 @@ public class UserService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) {
         User user = findByEmail(email);
+        String securityRole =
+                user instanceof Instructor instructor && !instructor.isApproved()
+                        ? "PENDING"
+                        : user.role();
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPasswordHash())
-                .roles(user.role())
+                .roles(securityRole)
                 .build();
     }
 

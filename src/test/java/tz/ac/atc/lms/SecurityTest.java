@@ -86,7 +86,7 @@ class SecurityTest {
                 .andExpect(redirectedUrl("/login?registered"));
 
         var saved = users.findByEmail("asha@atc.ac.tz").orElseThrow();
-        assertEquals("STUDENT", saved.role());
+        assertEquals("PENDING", saved.role());
         assertNotEquals("secret-pass", saved.getPasswordHash());
     }
 
