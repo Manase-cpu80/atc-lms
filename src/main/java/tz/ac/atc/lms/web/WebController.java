@@ -1,7 +1,11 @@
 package tz.ac.atc.lms.web;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -35,9 +39,70 @@ public class WebController {
         return result.hasErrors() ? "register" : "redirect:/login?registered";
     }
 
+    @GetMapping("/onboarding")
+    String onboardingPage(Principal principal, Model model) {
+        User user = users.findByEmail(principal.getName());
+        if (user instanceof PendingUser) {
+            model.addAttribute("form", new OnboardingForm("", "", "", "", "", null, null, "", ""));
+            return "onboarding";
+        }
+        return user instanceof Instructor instructor && !instructor.isApproved()
+                ? "waiting"
+                : "redirect:" + user.dashboardPath();
+    }
+
+    @PostMapping("/onboarding")
+    String completeOnboarding(
+            Principal principal,
+            @Valid @ModelAttribute("form") OnboardingForm form,
+            BindingResult result,
+            Model model,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Authentication authentication) {
+        try {
+            if (!result.hasErrors()) users.completeOnboarding(principal.getName(), form);
+        } catch (IllegalArgumentException ex) {
+            result.reject("onboarding", ex.getMessage());
+        }
+        if (result.hasErrors()) return "onboarding";
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+        return "redirect:/login?onboardingComplete";
+    }
+
+    @GetMapping("/approval")
+    String approval(Principal principal) {
+        User user = users.findByEmail(principal.getName());
+        return user instanceof Instructor instructor && !instructor.isApproved()
+                ? "waiting"
+                : "redirect:" + user.dashboardPath();
+    }
+
+    @GetMapping("/admin/lecturers")
+    String pendingLecturers(Model model) {
+        model.addAttribute("lecturers", users.pendingLecturers());
+        return "lecturers";
+    }
+
+    @PostMapping("/admin/lecturers/{id}/approve")
+    String approveLecturer(@PathVariable long id) {
+        users.approveLecturer(id, true);
+        return "redirect:/admin/lecturers";
+    }
+
+    @PostMapping("/admin/lecturers/{id}/reject")
+    String rejectLecturer(@PathVariable long id) {
+        users.approveLecturer(id, false);
+        return "redirect:/admin/lecturers";
+    }
+
     @GetMapping("/")
     String home(Principal principal) {
-        return "redirect:" + users.findByEmail(principal.getName()).dashboardPath();
+        User user = users.findByEmail(principal.getName());
+        if (user instanceof PendingUser) return "redirect:/onboarding";
+        if (user instanceof Instructor instructor && !instructor.isApproved())
+            return "redirect:/approval";
+        return "redirect:" + user.dashboardPath();
     }
 
     @GetMapping({"/student", "/instructor", "/admin"})
