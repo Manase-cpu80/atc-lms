@@ -1,1 +1,38 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create account | ATC Learning</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body class="auth-page"><section class="brand-panel"><div class="brand-copy"><a class="brand" th:href="@{/}">ATC Learning</a><h1>Make space<br>for your next step.</h1><p>Join a learning community built around possibility.</p></div><svg class="waves" viewBox="0 0 700 500" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 300 C130 130 180 420 340 260 S560 120 730 270"/><path class="gold-wave" d="M-30 360 C110 200 220 470 370 310 S560 210 730 350"/><path d="M-30 420 C120 250 230 520 390 370 S590 260 730 430"/></svg></section><main class="auth-main"><div class="auth-card"><span class="eyebrow">GET STARTED</span><h2>Create your account</h2><p class="muted">Tell us a little about yourself to begin.</p><form th:action="@{/register}" th:object="${form}" method="post"><div class="notice" th:if="${#fields.hasErrors('*')}" th:each="e : ${#fields.errors('*')}" th:text="${e}"></div><label for="name">Full name</label><input id="name" th:field="*{name}" autocomplete="name" required><label for="email">Email</label><input id="email" type="email" th:field="*{email}" autocomplete="email" required><label for="password">Password</label><input id="password" type="password" th:field="*{password}" minlength="8" autocomplete="new-password" required><button type="submit">Create account</button></form><p class="switch-link">Already registered? <a th:href="@{/login}">Sign in</a></p></div></main></body></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create account | ATC Learning</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="auth-page">
+  <section class="brand-panel">
+    <canvas class="wave-canvas" aria-hidden="true"></canvas>
+    <div class="brand-copy">
+      <a class="brand" th:href="@{/}">ATC Learning</a>
+      <h1>Make space<br>for your next step.</h1>
+      <p>Join a learning community built around possibility.</p>
+    </div>
+  </section>
+  <main class="auth-main">
+    <div class="auth-card">
+      <span class="eyebrow">GET STARTED</span>
+      <h2>Create your account</h2>
+      <p class="muted">Tell us a little about yourself to begin.</p>
+      <form th:action="@{/register}" th:object="${form}" method="post">
+        <div class="notice" th:if="${#fields.hasErrors('*')}" th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
+        <label for="name">Full name</label>
+        <input id="name" th:field="*{name}" autocomplete="name" required>
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" th:field="*{password}" minlength="8" autocomplete="new-password" required>
+        <button type="submit">Create account</button>
+      </form>
+      <p class="switch-link">Already registered? <a th:href="@{/login}">Sign in</a></p>
+    </div>
+  </main>
+  <script th:src="@{/js/wave-background.js}" defer></script>
+</body>
+</html>
