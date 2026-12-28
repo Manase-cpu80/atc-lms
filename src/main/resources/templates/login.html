@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body class="d-flex flex-column"><main class="container container-tight py-5">
-<h1 class="text-center">ATC Learning</h1>
+<body class="auth-page">
+<canvas class="wave-canvas" aria-hidden="true"></canvas>
+<main class="auth-shell"><div class="auth-panel">
+<h1 class="auth-brand">ATC Learning</h1>
 <form class="card card-body" th:action="@{/login}" method="post">
   <div class="alert alert-gold" th:if="${param.error}">&#9888; Wrong email or password.</div>
   <div class="alert alert-success" th:if="${param.registered}">Account created. Sign in.</div>
@@ -10,6 +12,98 @@
   <label class="form-label" for="password">Password</label><input class="form-control mb-3" id="password" name="password" type="password" required>
   <button class="btn btn-primary w-100">Sign in</button>
 </form>
-<p class="text-center mt-3">New student? <a th:href="@{/register}">Create an account</a></p>
-</main></body>
+<p class="auth-foot">New student? <a th:href="@{/register}">Create an account</a></p>
+</div></main>
+<script>
+(() => {
+  const canvas = document.querySelector('.wave-canvas');
+  const ctx = canvas.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let width = 0, height = 0, frame = 0, start = performance.now();
+  let ribbons = [];
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw(reduced.matches ? 0 : (performance.now() - start) / 1000);
+  }
+
+  function ribbon(t, base, amp, phase, speed, color, thickness) {
+    const step = Math.max(12, width / 80);
+    ctx.beginPath();
+    for (let x = -step; x <= width + step; x += step) {
+      const u = x / width;
+      const y = base
+        + Math.sin(u * 2.1 * Math.PI + t * speed + phase) * amp
+        + Math.sin(u * 5.2 * Math.PI - t * speed * .43 + phase * 1.7) * amp * .34
+        + Math.cos(u * 8.4 * Math.PI + t * speed * .21 + phase) * amp * .12;
+      if (x === -step) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineTo(width + step, base + amp * 2);
+    ctx.lineTo(-step, base + amp * 2);
+    ctx.closePath();
+    const gradient = ctx.createLinearGradient(0, base - amp * 2, width, base + amp * 2);
+    gradient.addColorStop(0, 'rgba(185,221,164,0)');
+    gradient.addColorStop(.24, color);
+    gradient.addColorStop(.68, color.replace(/[\d.]+\)$/, '0.16)'));
+    gradient.addColorStop(1, 'rgba(244,206,69,0)');
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    ctx.beginPath();
+    for (let x = -step; x <= width + step; x += step) {
+      const u = x / width;
+      const y = base
+        + Math.sin(u * 2.1 * Math.PI + t * speed + phase) * amp
+        + Math.sin(u * 5.2 * Math.PI - t * speed * .43 + phase * 1.7) * amp * .34
+        + Math.cos(u * 8.4 * Math.PI + t * speed * .21 + phase) * amp * .12;
+      if (x === -step) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.lineWidth = thickness;
+    ctx.strokeStyle = color;
+    ctx.shadowBlur = thickness * 2.4;
+    ctx.shadowColor = color;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = '#111750';
+    ctx.fillRect(0, 0, width, height);
+    const h = height;
+    ribbon(t, h * .17, h * .09, .2, .16, 'rgba(185,221,164,0.18)', 2);
+    ribbon(t, h * .31, h * .11, 1.4, .11, 'rgba(185,221,164,0.13)', 3);
+    ribbon(t, h * .47, h * .13, 2.8, .14, 'rgba(244,206,69,0.12)', 2);
+    ribbon(t, h * .58, h * .10, 4.1, .09, 'rgba(185,221,164,0.20)', 4);
+    ribbon(t, h * .72, h * .14, 5.3, .12, 'rgba(185,221,164,0.11)', 3);
+    ribbon(t, h * .86, h * .09, 6.2, .17, 'rgba(244,206,69,0.10)', 2);
+  }
+
+  function animate(now) {
+    if (!reduced.matches && !document.hidden) {
+      draw((now - start) / 1000);
+      frame = requestAnimationFrame(animate);
+    }
+  }
+  function syncAnimation() {
+    cancelAnimationFrame(frame);
+    if (reduced.matches) draw(0);
+    else if (!document.hidden) frame = requestAnimationFrame(animate);
+  }
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', syncAnimation);
+  reduced.addEventListener?.('change', syncAnimation);
+  resize();
+  syncAnimation();
+})();
+</script>
+</body>
+</html>
 </html>
