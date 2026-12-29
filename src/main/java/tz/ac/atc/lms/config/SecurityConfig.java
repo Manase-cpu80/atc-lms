@@ -25,6 +25,7 @@ public class SecurityConfig {
                                                 "/register",
                                                 "/css/**",
                                                 "/js/**",
+                                                "/images/**",
                                                 "/error")
                                         .permitAll()
                                         .requestMatchers("/onboarding", "/approval")

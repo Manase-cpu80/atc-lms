@@ -57,6 +57,13 @@ class SecurityTest {
     }
 
     @Test
+    void signedOutVisitorsCanLoadTheCollegeLogo() throws Exception {
+        mvc.perform(get("/images/atc-logo.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/png"));
+    }
+
+    @Test
     void userServiceLoadsNormalizedEmailsAndRoles() {
         var details = userService.loadUserByUsername("  " + STUDENT_EMAIL.toUpperCase() + "  ");
 
