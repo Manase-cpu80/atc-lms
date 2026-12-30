@@ -20,7 +20,13 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         return http.authorizeHttpRequests(
                         a ->
-                                a.requestMatchers("/login", "/register", "/css/**", "/js/**", "/error")
+                                a.requestMatchers(
+                                                "/login",
+                                                "/register",
+                                                "/css/**",
+                                                "/js/**",
+                                                "/images/**",
+                                                "/error")
                                         .permitAll()
                                         .requestMatchers("/onboarding", "/approval")
                                         .authenticated()

@@ -25,55 +25,58 @@
     draw(reduced.matches ? 0 : (performance.now() - start) / 1000);
   }
 
-  function ribbon(time, base, amp, phase, speed, color, thickness) {
-    var step = Math.max(10, width / 70);
+  function drawLine(time, line) {
+    var step = Math.max(6, width / 120);
+    var base = height * 0.875 + line.offset;
+    var amplitude = Math.min(52, height * 0.055);
+    var points = [];
 
-    ctx.beginPath();
     for (var x = -step; x <= width + step; x += step) {
       var u = x / width;
-      var y = base
-        + Math.sin(u * Math.PI * 2.1 + time * speed + phase) * amp
-        + Math.sin(u * Math.PI * 5.2 - time * speed * 0.43 + phase * 1.7) * amp * 0.34
-        + Math.cos(u * Math.PI * 8.4 + time * speed * 0.21 + phase) * amp * 0.12;
-      if (x === -step) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      var broad = Math.sin(u * Math.PI * 2 - time * 0.105 + line.phase) * amplitude;
+      var secondary = Math.sin(u * Math.PI * 4 - time * 0.105 + line.phase * 1.7) * amplitude * 0.1;
+      points.push({ x: x, y: base + broad + secondary });
     }
-    ctx.lineTo(width + step, base + amp * 2.1);
-    ctx.lineTo(-step, base + amp * 2.1);
+
+    ctx.beginPath();
+    points.forEach(function (point, index) {
+      if (index === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
+    });
+    for (var index = points.length - 1; index >= 0; index--) {
+      ctx.lineTo(points[index].x, points[index].y + line.depth);
+    }
     ctx.closePath();
-    var gradient = ctx.createLinearGradient(0, base - amp * 2, width, base + amp * 2);
-    gradient.addColorStop(0, "rgba(185,221,164,0)");
-    gradient.addColorStop(0.22, color);
-    gradient.addColorStop(0.72, color);
-    gradient.addColorStop(1, "rgba(244,206,69,0)");
-    ctx.fillStyle = gradient;
+
+    var fill = ctx.createLinearGradient(0, base - amplitude, 0, base + amplitude + line.depth);
+    fill.addColorStop(0, line.fillTop);
+    fill.addColorStop(0.5, line.fillMid);
+    fill.addColorStop(1, line.fillBottom);
+    ctx.fillStyle = fill;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = line.glow;
     ctx.fill();
 
     ctx.beginPath();
-    for (var lineX = -step; lineX <= width + step; lineX += step) {
-      var lineU = lineX / width;
-      var lineY = base
-        + Math.sin(lineU * Math.PI * 2.1 + time * speed + phase) * amp
-        + Math.sin(lineU * Math.PI * 5.2 - time * speed * 0.43 + phase * 1.7) * amp * 0.34
-        + Math.cos(lineU * Math.PI * 8.4 + time * speed * 0.21 + phase) * amp * 0.12;
-      if (lineX === -step) ctx.moveTo(lineX, lineY); else ctx.lineTo(lineX, lineY);
-    }
-    ctx.lineWidth = thickness;
-    ctx.strokeStyle = color;
-    ctx.shadowBlur = thickness * 3;
-    ctx.shadowColor = color;
+    points.forEach(function (point, index) {
+      if (index === 0) ctx.moveTo(point.x, point.y);
+      else ctx.lineTo(point.x, point.y);
+    });
+    ctx.lineWidth = 1.35;
+    ctx.strokeStyle = line.color;
     ctx.stroke();
     ctx.shadowBlur = 0;
   }
 
   function draw(time) {
     ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = "#111750";
-    ctx.fillRect(0, 0, width, height);
-    ribbon(time, height * 0.23, height * 0.085, 0.2, 0.16, "rgba(185,221,164,0.18)", 2);
-    ribbon(time, height * 0.39, height * 0.105, 1.4, 0.11, "rgba(185,221,164,0.13)", 3);
-    ribbon(time, height * 0.54, height * 0.125, 2.8, 0.14, "rgba(244,206,69,0.12)", 2);
-    ribbon(time, height * 0.68, height * 0.095, 4.1, 0.09, "rgba(185,221,164,0.20)", 4);
-    ribbon(time, height * 0.82, height * 0.13, 5.3, 0.12, "rgba(185,221,164,0.11)", 3);
+
+    var spacing = Math.max(15, Math.min(25, height * 0.027));
+    var lines = [
+      { offset: -spacing * 0.55, depth: 19, phase: -0.58, color: "rgba(185,221,164,0.58)", glow: "rgba(185,221,164,0.32)", fillTop: "rgba(185,221,164,0.025)", fillMid: "rgba(185,221,164,0.10)", fillBottom: "rgba(185,221,164,0.018)" },
+      { offset: spacing * 0.55, depth: 22, phase: 0.47, color: "rgba(244,206,69,0.62)", glow: "rgba(244,206,69,0.3)", fillTop: "rgba(185,221,164,0.015)", fillMid: "rgba(185,221,164,0.075)", fillBottom: "rgba(185,221,164,0.012)" }
+    ];
+    lines.forEach(function (line) { drawLine(time, line); });
   }
 
   function animate(now) {
