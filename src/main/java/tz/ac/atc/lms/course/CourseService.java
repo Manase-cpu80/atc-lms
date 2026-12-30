@@ -22,6 +22,34 @@ public class CourseService {
         return courses.save(new Course(title, description, instructor));
     }
 
+    /** Creates a curriculum course once for its programme, level, semester, and name. */
+    @Transactional
+    public boolean createCurriculumCourse(
+            Instructor instructor,
+            String programme,
+            Integer ntaLevel,
+            Integer semester,
+            String name,
+            String moduleCode,
+            Integer credits,
+            Integer prospectusPage) {
+        if (courses.findByProgrammeAndNtaLevelAndSemesterAndTitle(
+                        programme, ntaLevel, semester, name)
+                .isPresent()) return false;
+        courses.save(
+                new Course(
+                        name,
+                        "ATC Prospectus 2025/26",
+                        instructor,
+                        programme,
+                        ntaLevel,
+                        semester,
+                        moduleCode,
+                        credits,
+                        prospectusPage));
+        return true;
+    }
+
     /** Appends a module to an existing course owned by the actor. */
     @Transactional
     public CourseModule addModule(Long courseId, Instructor actor, String moduleTitle) {
@@ -63,7 +91,7 @@ public class CourseService {
 
     @Transactional(readOnly = true)
     public Optional<Course> findByTitle(String title) {
-        return courses.findByTitle(title);
+        return courses.findFirstByTitleOrderByIdAsc(title);
     }
 
     @Transactional(readOnly = true)

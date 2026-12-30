@@ -27,15 +27,16 @@ public class OnboardingCatalogue implements InitializingBean {
         rawDepartments.forEach(
                 (department, value) -> {
                     Map<String, Object> details = asMap(value, department);
-                    List<?> programmes =
-                            asList(details.get("programmes"), department + " programmes");
                     List<Programme> parsed = new ArrayList<>();
-                    for (Object programme : programmes) {
-                        Map<String, Object> entry = asMap(programme, "programme");
-                        parsed.add(
-                                new Programme(
-                                        asString(entry.get("award"), "programme award"),
-                                        asString(entry.get("name"), "programme name")));
+                    for (String award : List.of("D", "B")) {
+                        for (Object programme :
+                                asList(
+                                        details.get(award),
+                                        department + " " + award + " programmes")) {
+                            parsed.add(
+                                    new Programme(
+                                            award, asString(programme, department + " programme")));
+                        }
                     }
                     parsedDepartments.put(department, List.copyOf(parsed));
                 });

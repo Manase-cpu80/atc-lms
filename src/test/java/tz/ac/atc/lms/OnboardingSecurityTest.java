@@ -51,7 +51,8 @@ class OnboardingSecurityTest {
                 IllegalArgumentException.class,
                 () ->
                         users.completeOnboarding(
-                                invalidCombination, studentForm("REG-X", "Automotive", "8")));
+                                invalidCombination,
+                                studentForm("REG-X", "Automotive Engineering", "8")));
 
         String invalidProgramme = "invalid-programme@atc.ac.tz";
         users.registerStudent(
@@ -69,7 +70,7 @@ class OnboardingSecurityTest {
                 IllegalArgumentException.class,
                 () ->
                         users.completeOnboarding(
-                                invalidLevel, studentForm("REG-Z", "Automotive", "9")));
+                                invalidLevel, studentForm("REG-Z", "Automotive Engineering", "9")));
     }
 
     @Test
@@ -120,6 +121,19 @@ class OnboardingSecurityTest {
     }
 
     @Test
+    void prospectusProgrammesAreLoadedByDepartmentAndAward() {
+        assertNotNull(
+                catalogue.findProgramme(
+                        "Automotive Engineering", "D|Auto-Electrical and Electronics Engineering"));
+        assertNotNull(
+                catalogue.findProgramme(
+                        "Automotive Engineering", "B|Automotive Electronics Engineering"));
+        assertNull(
+                catalogue.findProgramme(
+                        "Mechanical Engineering", "D|Auto-Electrical and Electronics Engineering"));
+    }
+
+    @Test
     void duplicateProgrammeNamesRemainDistinctByAwardAndDeriveYear() {
         String email = "bachelor-civil@atc.ac.tz";
         users.registerStudent(new RegistrationForm("Bachelor Civil", email, "secret-pass"));
@@ -130,7 +144,7 @@ class OnboardingSecurityTest {
                         "Civil Engineering",
                         "0712345678",
                         "REG-B-CIVIL",
-                        "B|Civil",
+                        "B|Civil Engineering",
                         "7-2",
                         "",
                         ""));
@@ -226,7 +240,7 @@ class OnboardingSecurityTest {
                                 .param("department", "Automotive Engineering")
                                 .param("phone", "0712345678")
                                 .param("registrationNumber", "REG-RETURN")
-                                .param("programme", "D|Automotive")
+                                .param("programme", "D|Automotive Engineering")
                                 .param("ntaLevel", "6"))
                 .andExpect(redirectedUrl("/login?onboardingComplete"));
         mvc.perform(
@@ -244,7 +258,7 @@ class OnboardingSecurityTest {
     }
 
     private static OnboardingForm studentForm(String number) {
-        return studentForm(number, "Automotive", "6");
+        return studentForm(number, "Automotive Engineering", "6");
     }
 
     private static OnboardingForm studentForm(String number, String programme, String level) {

@@ -1,80 +1,37 @@
+# From the ATC Prospectus 2025/26. D = Ordinary Diploma, B = Bachelor.
 departments:
   Automotive Engineering:
-    programmes:
-      - award: D
-        name: Automotive
-      - award: D
-        name: Auto Electrical and Electronics
-      - award: D
-        name: Heavy Duty Equipment
-      - award: B
-        name: Automotive Electronics
+    D: [Automotive Engineering, Auto-Electrical and Electronics Engineering, Heavy Duty Equipment Engineering]
+    B: [Automotive Electronics Engineering]
   Civil Engineering:
-    programmes:
-      - award: D
-        name: Civil
-      - award: D
-        name: Civil and Irrigation
-      - award: D
-        name: Architecture
-      - award: B
-        name: Civil
-      - award: B
-        name: Civil and Irrigation
+    D: [Civil Engineering, Civil and Irrigation Engineering, Architecture Engineering] # Architecture: department unconfirmed
+    B: [Civil Engineering, Civil and Irrigation Engineering]
   Transportation Engineering:
-    programmes:
-      - award: D
-        name: Civil and Highway
-      - award: B
-        name: Civil and Highway
+    D: [Civil and Highway Engineering]
+    B: [Civil and Highway Engineering]
   Electrical Engineering:
-    programmes:
-      - award: D
-        name: Electrical
-      - award: D
-        name: Electrical and Biomedical
-      - award: D
-        name: Electronics and Telecommunication
-      - award: D
-        name: Electrical and Hydropower
-      - award: D
-        name: Instrumentation
-      - award: B
-        name: Electrical and Automation
-      - award: B
-        name: Electrical and Biomedical
-      - award: B
-        name: Renewable Energy
+    D: [Electrical Engineering, Electrical and Biomedical Engineering, Electronics and Telecommunications Engineering, Electrical and Hydro Power Engineering, Electrical and Solar PV Systems Engineering, Electrical and Wind Energy Systems Engineering, Instrumentation Engineering]
+    B: [Electrical and Biomedical Engineering, Electrical and Automation Engineering, Renewable Energy Engineering]
   Mechanical Engineering:
-    programmes:
-      - award: D
-        name: Mechanical
-      - award: D
-        name: Pipe Works, Oil and Gas
-      - award: B
-        name: Mechanical
-      - award: B
-        name: Mechatronics and Material
+    D: [Mechanical Engineering, "Pipe Works, Oil and Gas Engineering", Mechanical and Bio-energy Engineering, Geology and Gemstone Processing Engineering]
+    B: [Mechanical Engineering, Mechatronics and Material Engineering]
   Applied Sciences and Social Studies:
-    programmes:
-      - award: D
-        name: Laboratory Science and Technology
-      - award: B
-        name: Laboratory Science and Industrial Technology
+    D: [Laboratory Science and Technology, Nuclear Science and Technology] # Nuclear: department unconfirmed
+    B: [Laboratory Science and Industrial Technology]
   Information and Communication Technology:
-    programmes:
-      - award: D
-        name: Information Technology
-      - award: D
-        name: Computer Science
-      - award: D
-        name: Cyber Security and Digital Forensics
-      - award: D
-        name: Multimedia and Animation
-      - award: B
-        name: Information Technology
-      - award: B
-        name: Computer Science
+    D: [Computer Science, Information Technology, Cyber Security and Digital Forensics, Multimedia and Animation Technology]
+    B: [Computer Science, Information Technology]
+# Modules for Information Technology, NTA level 6
+modules:
+  - {code: ITD 06101, name: System Analysis and Design, semester: 1}
+  - {code: ITD 06102, name: Python Programming, semester: 1}
+  - {code: ITD 06103, name: Cyber Security, semester: 1}
+  - {code: ITD 06104, name: System Administration, semester: 1}
+  - {code: ITD 06105, name: Information System Project Management, semester: 1}
+  - {code: GSD 06203, name: Supervisory Communication Skills, semester: 2}
+  - {code: ITD 06201, name: Principles of Management, semester: 2}
+  - {code: ITD 06202, name: Wireless Networking, semester: 2}
+  - {code: ITD 06203, name: Advanced Network Management, semester: 2}
 lecturerTitles:
   - Tutorial Assistant
   - Assistant Lecturer

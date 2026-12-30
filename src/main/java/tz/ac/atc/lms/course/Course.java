@@ -12,19 +12,25 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import tz.ac.atc.lms.user.Instructor;
 
 @Entity
-@Table(name = "courses")
+@Table(
+        name = "courses",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "uq_course_curriculum_identity",
+                        columnNames = {"programme", "nta_level", "semester", "title"}))
 public class Course {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private String title;
 
     @Column(nullable = false, length = 2000)
@@ -32,6 +38,13 @@ public class Course {
 
     @Column(nullable = false)
     private boolean published;
+
+    private String programme;
+    private Integer ntaLevel;
+    private Integer semester;
+    private String moduleCode;
+    private Integer credits;
+    private Integer prospectusPage;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "instructor_id", nullable = false)
@@ -48,6 +61,25 @@ public class Course {
         this.description = description;
         this.instructor = instructor;
         this.published = false;
+    }
+
+    public Course(
+            String title,
+            String description,
+            Instructor instructor,
+            String programme,
+            Integer ntaLevel,
+            Integer semester,
+            String moduleCode,
+            Integer credits,
+            Integer prospectusPage) {
+        this(title, description, instructor);
+        this.programme = programme;
+        this.ntaLevel = ntaLevel;
+        this.semester = semester;
+        this.moduleCode = moduleCode;
+        this.credits = credits;
+        this.prospectusPage = prospectusPage;
     }
 
     public CourseModule addModule(String moduleTitle) {
@@ -78,6 +110,30 @@ public class Course {
 
     public Instructor getInstructor() {
         return instructor;
+    }
+
+    public String getProgramme() {
+        return programme;
+    }
+
+    public Integer getNtaLevel() {
+        return ntaLevel;
+    }
+
+    public Integer getSemester() {
+        return semester;
+    }
+
+    public String getModuleCode() {
+        return moduleCode;
+    }
+
+    public Integer getCredits() {
+        return credits;
+    }
+
+    public Integer getProspectusPage() {
+        return prospectusPage;
     }
 
     public List<CourseModule> getModules() {
