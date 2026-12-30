@@ -16,6 +16,7 @@ import jakarta.persistence.UniqueConstraint;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import tz.ac.atc.lms.user.Admin;
 import tz.ac.atc.lms.user.Instructor;
 
 @Entity
@@ -88,8 +89,29 @@ public class Course {
         return module;
     }
 
+    public void removeModule(CourseModule module) {
+        modules.remove(module);
+    }
+
     public void publish() {
         this.published = true;
+    }
+
+    public void updateDescription(String description) {
+        this.description = description;
+    }
+
+    public void unpublish() {
+        this.published = false;
+    }
+
+    public void assignTo(Admin actor, Instructor instructor) {
+        if (actor == null)
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Administrator access is required");
+        if (instructor == null || !instructor.isApproved())
+            throw new IllegalArgumentException("Assign modules only to approved lecturers");
+        this.instructor = instructor;
     }
 
     public Long getId() {

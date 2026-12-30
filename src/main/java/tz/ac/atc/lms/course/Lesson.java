@@ -32,6 +32,14 @@ public class Lesson {
     @Column(length = 500)
     private String videoUrl;
 
+    @Column(length = 255)
+    private String pdfFileName;
+
+    @Column(columnDefinition = "bytea")
+    private byte[] pdfData;
+
+    private Boolean published;
+
     @Column(nullable = false)
     private int position;
 
@@ -54,6 +62,43 @@ public class Lesson {
         this.videoUrl = videoUrl;
         this.position = position;
         this.module = module;
+        this.published = false;
+    }
+
+    public void edit(
+            LessonType type,
+            String title,
+            String content,
+            String videoUrl,
+            String pdfFileName,
+            byte[] pdfData) {
+        this.type = type;
+        this.title = title;
+        this.content = content;
+        this.videoUrl = videoUrl;
+        if (pdfData != null) {
+            setPdf(pdfFileName, pdfData);
+        } else if (this.type != LessonType.PDF_NOTE) {
+            this.pdfFileName = null;
+            this.pdfData = null;
+        }
+    }
+
+    public void publish() {
+        this.published = true;
+    }
+
+    public void unpublish() {
+        this.published = false;
+    }
+
+    public void setPdf(String fileName, byte[] data) {
+        this.pdfFileName = fileName;
+        this.pdfData = data.clone();
+    }
+
+    void setType(LessonType type) {
+        this.type = type;
     }
 
     public Long getId() {
@@ -74,6 +119,18 @@ public class Lesson {
 
     public String getVideoUrl() {
         return videoUrl;
+    }
+
+    public String getPdfFileName() {
+        return pdfFileName;
+    }
+
+    public byte[] getPdfData() {
+        return pdfData == null ? null : pdfData.clone();
+    }
+
+    public boolean isPublished() {
+        return published == null || published;
     }
 
     public int getPosition() {

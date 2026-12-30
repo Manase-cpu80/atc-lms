@@ -3,8 +3,10 @@ package tz.ac.atc.lms;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -20,6 +22,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 import tz.ac.atc.lms.course.Course;
 import tz.ac.atc.lms.course.CourseRepository;
+import tz.ac.atc.lms.course.CourseService;
+import tz.ac.atc.lms.course.LessonCompletionRepository;
 import tz.ac.atc.lms.course.StudentCurriculumService;
 import tz.ac.atc.lms.user.Instructor;
 import tz.ac.atc.lms.user.Student;
@@ -33,7 +37,9 @@ class StudentCurriculumSecurityTest {
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
     @Autowired CourseRepository courses;
+    @Autowired CourseService courseService;
     @Autowired StudentCurriculumService curriculum;
+    @Autowired LessonCompletionRepository completions;
 
     @Test
     void levelSevenOneAndTwoMapToTheirOwnSemesterHalves() {
@@ -113,6 +119,15 @@ class StudentCurriculumSecurityTest {
                         get("/student/modules/" + otherLevel.getId())
                                 .with(user(student.getEmail()).roles("STUDENT")))
                 .andExpect(status().isForbidden());
+        mvc.perform(
+                        get("/student/modules/" + otherProgramme.getId() + "/lessons/1/notes")
+                                .with(user(student.getEmail()).roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/student/modules/" + otherLevel.getId() + "/lessons/1/complete")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -126,7 +141,8 @@ class StudentCurriculumSecurityTest {
                         1,
                         "ComputerFundamentals and Applications");
         var module = course.addModule("Computer basics content");
-        module.addReadingLesson("Hardware overview", "Parts of a computer");
+        var lesson = module.addReadingLesson("Hardware overview", "Parts of a computer");
+        lesson.publish();
         course.publish();
         courses.saveAndFlush(course);
         long lessonId = course.getModules().get(0).getLessons().get(0).getId();
@@ -144,6 +160,66 @@ class StudentCurriculumSecurityTest {
                 .andExpect(view().name("student-lesson"))
                 .andExpect(content().string(containsString("Lesson 1 of 1")))
                 .andExpect(content().string(containsString("Parts of a computer")));
+    }
+
+    @Test
+    void studentCanDownloadPdfAndMarkPublishedLessonCompleteOnlyOnce() throws Exception {
+        Instructor instructor = instructor();
+        Course course =
+                saveModule(
+                        instructor,
+                        "Diploma in Information Technology",
+                        4,
+                        1,
+                        "ComputerFundamentals and Applications");
+        var section = courseService.addModule(course.getId(), instructor, "Notes");
+        var lesson =
+                courseService.addPdfLesson(
+                        course.getId(),
+                        section.getId(),
+                        instructor,
+                        "Computer notes",
+                        new org.springframework.mock.web.MockMultipartFile(
+                                "file",
+                                "notes.pdf",
+                                "application/pdf",
+                                "%PDF-1.7\n%%EOF\n".getBytes()));
+        lesson.publish();
+        course.publish();
+        courses.saveAndFlush(course);
+        Student student = student("Information Technology", "4");
+        long lessonId = lesson.getId();
+
+        mvc.perform(
+                        get("/student/modules/"
+                                        + course.getId()
+                                        + "/lessons/"
+                                        + lessonId
+                                        + "/notes")
+                                .with(user(student.getEmail()).roles("STUDENT")))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(content().bytes(lesson.getPdfData()));
+        mvc.perform(
+                        post("/student/modules/"
+                                        + course.getId()
+                                        + "/lessons/"
+                                        + lessonId
+                                        + "/complete")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        mvc.perform(
+                        post("/student/modules/"
+                                        + course.getId()
+                                        + "/lessons/"
+                                        + lessonId
+                                        + "/complete")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+
+        assertEquals(1, completions.findAllByStudentId(student.getId()).size());
     }
 
     private Instructor instructor() {

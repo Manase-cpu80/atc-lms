@@ -55,7 +55,12 @@ public class StudentCurriculumService {
             int lessonCount =
                     course != null && course.isPublished()
                             ? course.getModules().stream()
-                                    .mapToInt(item -> item.getLessons().size())
+                                    .mapToInt(
+                                            item ->
+                                                    (int)
+                                                            item.getLessons().stream()
+                                                                    .filter(Lesson::isPublished)
+                                                                    .count())
                                     .sum()
                             : 0;
             grouped.computeIfAbsent(module.semester(), ignored -> new java.util.ArrayList<>())
@@ -89,6 +94,7 @@ public class StudentCurriculumService {
         return course.getModules().stream()
                 .flatMap(module -> module.getLessons().stream())
                 .filter(lesson -> lesson.getId().equals(lessonId))
+                .filter(Lesson::isPublished)
                 .findFirst()
                 .orElseThrow(() -> new AccessDeniedException("This lesson is outside this module"));
     }

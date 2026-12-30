@@ -110,6 +110,17 @@ public class UserService implements UserDetailsService {
         return users.findAllByApprovedFalse();
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<Instructor> approvedLecturers() {
+        return users.findAllByApprovedTrueOrderByNameAsc();
+    }
+
+    @Transactional(readOnly = true)
+    public Instructor approvedLecturer(long id) {
+        return users.findApprovedInstructorById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Approved lecturer not found"));
+    }
+
     /**
      * Finds an existing instructor by email or creates one with the given credentials.
      *

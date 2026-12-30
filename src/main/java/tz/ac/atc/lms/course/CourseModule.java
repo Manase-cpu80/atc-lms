@@ -15,6 +15,7 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 @Entity
 @Table(name = "modules")
@@ -58,6 +59,27 @@ public class CourseModule {
                 new Lesson(lessonTitle, LessonType.VIDEO, null, videoUrl, lessons.size() + 1, this);
         lessons.add(lesson);
         return lesson;
+    }
+
+    public Lesson addPdfLesson(String lessonTitle, String fileName, byte[] file) {
+        Lesson lesson =
+                new Lesson(lessonTitle, LessonType.PDF_NOTE, null, null, lessons.size() + 1, this);
+        lesson.setPdf(fileName, file);
+        lessons.add(lesson);
+        return lesson;
+    }
+
+    public void rename(String title) {
+        this.title = title;
+    }
+
+    public void removeLesson(Lesson lesson) {
+        lessons.remove(lesson);
+    }
+
+    public boolean containsLesson(Lesson lesson) {
+        return lessons.stream()
+                .anyMatch(existing -> Objects.equals(existing.getId(), lesson.getId()));
     }
 
     public Long getId() {

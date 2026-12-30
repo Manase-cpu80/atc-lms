@@ -4,10 +4,7 @@
 <body><div class="shell">
 <nav class="side"><strong>ATC Learning</strong>
   <a th:href="@{/student}">Dashboard</a>
-  <th:block th:each="item : ${user.menu()}">
-    <a th:if="${item == 'My courses'}" class="active" th:href="@{/student}">My courses</a>
-    <span th:unless="${item == 'My courses'}" th:text="${item + ' (soon)'}"></span>
-  </th:block>
+  <a class="active" th:href="@{/student}">My courses</a>
   <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
 </nav>
 <main class="p-4 flex-fill">
@@ -16,6 +13,11 @@
   <h1 th:text="${lesson.title}"></h1>
   <p th:if="${lesson.type.name() == 'READING'}" th:text="${lesson.content}"></p>
   <a th:if="${lesson.type.name() == 'VIDEO'}" th:href="${lesson.videoUrl}" target="_blank" rel="noopener">Open lesson video</a>
+  <a th:if="${lesson.type.name() == 'PDF_NOTE'}" class="btn btn-outline-primary" th:href="@{/student/modules/{courseId}/lessons/{lessonId}/notes(courseId=${course.id},lessonId=${lesson.id})}">Download PDF notes</a>
+  <div th:if="${completedLessonIds.contains(lesson.id)}" class="alert alert-success mt-4">Lesson complete</div>
+  <form th:unless="${completedLessonIds.contains(lesson.id)}" class="mt-4" method="post" th:action="@{/student/modules/{courseId}/lessons/{lessonId}/complete(courseId=${course.id},lessonId=${lesson.id})}">
+    <button class="btn btn-primary" type="submit">Mark as complete</button>
+  </form>
 </main>
 </div></body>
 </html>

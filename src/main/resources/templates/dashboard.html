@@ -3,11 +3,11 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body><div class="shell">
 <nav class="side"><strong>ATC Learning</strong>
-  <a th:classappend="${user.role() != 'STUDENT'} ? ' active' : ''" th:href="@{${user.dashboardPath()}}">Dashboard</a>
-  <th:block th:each="item : ${user.menu()}">
-    <a th:if="${item == 'My courses' and user.role() == 'STUDENT'}" class="active" th:href="@{/student}">My courses</a>
-    <span th:unless="${item == 'My courses' and user.role() == 'STUDENT'}" th:text="${item == 'My courses' ? item : item + ' (soon)'}"></span>
-  </th:block>
+  <a class="active" th:href="@{${user.dashboardPath()}}">Dashboard</a>
+  <a th:if="${user.role() == 'STUDENT'}" th:href="@{/student}">My courses</a>
+  <a th:if="${user.role() == 'INSTRUCTOR'}" th:href="@{/instructor/modules}">My modules</a>
+  <a th:if="${user.role() == 'ADMIN'}" th:href="@{/admin/lecturers}">Lecturer approvals</a>
+  <a th:if="${user.role() == 'ADMIN'}" th:href="@{/admin/modules}">Assign modules</a>
   <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
 </nav>
 <main class="p-4 flex-fill">
@@ -25,11 +25,25 @@
           </div>
           <a th:if="${module.hasPublishedLessons()}" class="btn btn-primary btn-sm" th:href="@{/student/modules/{id}(id=${module.course.id})}" th:text="'Open module · ' + ${module.publishedLessonCount} + ' lessons'"></a>
           <span th:unless="${module.hasPublishedLessons()}" class="text-secondary">No lessons yet</span>
+          <span th:if="${module.hasPublishedLessons() and module.course != null}" class="text-secondary" th:text="${completedCounts.get(module.course.id)} + ' of ' + ${module.publishedLessonCount} + ' completed'"></span>
         </div>
       </div>
     </div>
   </section>
-  <div th:unless="${user.role() == 'STUDENT'}" class="card card-body">Your courses will appear here.</div>
+  <section th:if="${user.role() == 'INSTRUCTOR'}">
+    <h2>Assigned modules</h2>
+    <div th:if="${assignedModules.isEmpty()}" class="card card-body">No modules are assigned to you yet.</div>
+    <div class="list-group">
+      <a th:each="module : ${assignedModules}" class="list-group-item list-group-item-action" th:href="@{/instructor/modules/{id}(id=${module.id})}">
+        <strong th:text="${module.title}"></strong>
+        <span class="text-secondary" th:text="' · ' + ${module.programme} + ' · NTA ' + ${module.ntaLevel} + ' · Semester ' + ${module.semester}"></span>
+      </a>
+    </div>
+  </section>
+  <section th:if="${user.role() == 'ADMIN'}" class="d-flex gap-3 flex-wrap">
+    <a class="btn btn-primary" th:href="@{/admin/lecturers}">Approve lecturers</a>
+    <a class="btn btn-outline-primary" th:href="@{/admin/modules}">Assign curriculum modules</a>
+  </section>
 </main>
 </div></body>
 </html>
