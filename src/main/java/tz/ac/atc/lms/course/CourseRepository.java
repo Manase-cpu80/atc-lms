@@ -5,9 +5,10 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
-    Optional<Course> findByTitle(String title);
+    Optional<Course> findFirstByTitleOrderByIdAsc(String title);
 
-    boolean existsByTitle(String title);
+    Optional<Course> findByProgrammeAndNtaLevelAndSemesterAndTitle(
+            String programme, Integer ntaLevel, Integer semester, String title);
 
     List<Course> findByPublishedTrue();
 }

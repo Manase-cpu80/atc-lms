@@ -1,0 +1,346 @@
+# ICT department modules, ATC Prospectus 2025/26. "page" is the PDF page.
+# code is NOT unique and is null where none was read. Never invent one.
+# Known issues:
+# - Summary tables disagree with detail tables on several codes and names; detail tables are used.
+# - Cyber Security NTA 6 is printed twice (pages 339-340 and 349-350); the first copy is used.
+# - Bachelor core modules show only a prefix (CSU, ITU), no full code.
+# - Bachelor of Computer Science NTA 7 semester 4 is incomplete: several names are cut off and omitted.
+# - Same code GSU 07112 names Applied Mathematics (CS) and Algebra and Matrices (IT).
+programmes:
+  - name: Diploma in Information Technology
+    semesters:
+      - nta_level: 4
+        semester: 1
+        modules:
+          - {code: "GST 04103", name: "English Language Basics", credits: 5, page: 314}
+          - {code: "GST 04106", name: "Elementary Mathematics", credits: 6, page: 315}
+          - {code: "ITT 04101", name: "ComputerFundamentals and Applications", credits: 12, page: 315}
+          - {code: "ITT 04102", name: "Microcomputer Applications", credits: 12, page: 315}
+          - {code: "ITT 04103", name: "Basics of Computer Networks", credits: 14, page: 315}
+          - {code: "ITT 04104", name: "Basics of Electronics", credits: 12, page: 315}
+      - nta_level: 4
+        semester: 2
+        modules:
+          - {code: "ITT 04201", name: "Computer Maintenance and Troubleshooting", credits: 15, page: 315}
+          - {code: "ITT 04202", name: "Web design", credits: 12, page: 316}
+          - {code: "ITT 04203", name: "Gender and HIV", credits: 15, page: 316}
+          - {code: "ITT 04204", name: "Programming using C", credits: 8, page: 316}
+          - {code: "ITT 04205", name: "Basics of Multimedia", credits: 10, page: 316}
+          - {code: null, name: "Customer Relationship Management (CRM)", credits: 8, page: 316}
+      - nta_level: 5
+        semester: 1
+        modules:
+          - {code: "GST 05108", name: "Business Communication skills", credits: 6, page: 317}
+          - {code: "ITT 05101", name: "Computer Network Design and Administration", credits: 12, page: 318}
+          - {code: "CST 05101", name: "Computer Architecture", credits: 9, page: 318}
+          - {code: "ITT 05103", name: "Multimedia Technology", credits: 8, page: 318}
+          - {code: "ITT 05104", name: "Database Management and Implementation", credits: 12, page: 318}
+          - {code: "ITT 05105", name: "Object oriented Programming using C++", credits: 9, page: 318}
+      - nta_level: 5
+        semester: 2
+        modules:
+          - {code: "ITT 05201", name: "Web Programming", credits: 9, page: 318}
+          - {code: "ITT 05202", name: "Fundamentals of Linux Administration", credits: 9, page: 318}
+          - {code: "ITT 05203", name: "Object Oriented Programming using JAVA", credits: 9, page: 319}
+          - {code: "ITT 05204", name: "Computer Maintenance and repair", credits: 9, page: 319}
+          - {code: "ITT 05205", name: "Operating Systems", credits: 8, page: 319}
+          - {code: "ITT 05206", name: "Industrial Practical Training (IPT)", credits: 20, page: 319}
+          - {code: "CST 05206", name: "Programming for mobile devices", credits: 6, page: 319}
+          - {code: "GST 05203", name: "Basics of entrepreneurship", credits: 6, page: 319}
+      - nta_level: 6
+        semester: 1
+        modules:
+          - {code: "ITD 06101", name: "System Analysis and Design", credits: 11, page: 321}
+          - {code: "ITD 06102", name: "Python Programming", credits: 11, page: 321}
+          - {code: "ITD 06103", name: "Cyber Security", credits: 11, page: 321}
+          - {code: "ITD 06104", name: "System Administration", credits: 11, page: 321}
+          - {code: "ITD 06105", name: "Information System Project Management", credits: 6, page: 321}
+          - {code: "FYP 01", name: "Final Year Project I", credits: 10, page: 321}
+      - nta_level: 6
+        semester: 2
+        modules:
+          - {code: "GSD 06203", name: "Supervisory Communication Skills", credits: 9, page: 322}
+          - {code: "ITD 06201", name: "Principles of Management", credits: 12, page: 322}
+          - {code: "ITD 06202", name: "Wireless Networking", credits: 6, page: 322}
+          - {code: "ITD 06203", name: "Advanced Network management", credits: 12, page: 323}
+          - {code: "ITD 02", name: "Final Year Project II", credits: 10, page: 323}
+  - name: Diploma in Computer Science
+    semesters:
+      - nta_level: 4
+        semester: 1
+        modules:
+          - {code: null, name: "English Language Basics", credits: 5, page: 324}
+          - {code: null, name: "Elementary Mathematics", credits: 6, page: 324}
+          - {code: null, name: "ComputerFundamentals and Applications", credits: 12, page: 324}
+          - {code: null, name: "Internet Essentials", credits: 12, page: 324}
+          - {code: null, name: "Basics of Computer Networks", credits: 12, page: 324}
+          - {code: null, name: "Basics of Electronics", credits: 12, page: 324}
+      - nta_level: 4
+        semester: 2
+        modules:
+          - {code: null, name: "Computer Maintenance and Troubleshooting", credits: 12, page: 325}
+          - {code: null, name: "Web design", credits: 12, page: 325}
+          - {code: "GST 04202", name: "Gender and HIV", credits: 5, page: 325}
+          - {code: "CST 04201", name: "Programming using C", credits: 12, page: 325}
+          - {code: "CST 04202", name: "Basics of Multimedia", credits: 12, page: 325}
+          - {code: "GST 04204", name: "Matrices, Statistics and Complex Numbers", credits: 6, page: 325}
+      - nta_level: 5
+        semester: 1
+        modules:
+          - {code: null, name: "Computer Network Design and Administration", credits: 12, page: 326}
+          - {code: "CST 05101", name: "Computer Architecture", credits: 12, page: 326}
+          - {code: null, name: "Object oriented Programming using C++", credits: 12, page: 326}
+          - {code: null, name: "Database Management and Implementation", credits: 12, page: 326}
+          - {code: "ITT 05105", name: "Multimedia Technology", credits: 6, page: 326}
+          - {code: "GST 05105", name: "Basics of Differentiation and Integration", credits: 6, page: 326}
+          - {code: "GST 05108", name: "Business Communication Skills", credits: 6, page: 326}
+      - nta_level: 5
+        semester: 2
+        modules:
+          - {code: null, name: "Web Programming", credits: 12, page: 326}
+          - {code: null, name: "Fundamentals of Linux Administration", credits: 9, page: 326}
+          - {code: null, name: "Object Oriented Programming using JAVA", credits: 9, page: 326}
+          - {code: null, name: "Computer Maintenance and repair", credits: 9, page: 327}
+          - {code: null, name: "Operating Systems", credits: 9, page: 327}
+          - {code: "CST 05206", name: "Programming for mobile devices", credits: 6, page: 327}
+          - {code: "GST 05203", name: "Basics of entrepreneurship", credits: 6, page: 327}
+          - {code: null, name: "Industrial Practical Training(IPT)", credits: 10, page: 327}
+      - nta_level: 6
+        semester: 1
+        modules:
+          - {code: "GSD 06106", name: "Discrete Mathematics", credits: 9, page: 329}
+          - {code: "CSD 06101", name: "Software design & Development", credits: 12, page: 329}
+          - {code: "CSD 06102", name: "Cyber Security", credits: 9, page: 329}
+          - {code: "CSD 06103", name: "Python programming", credits: 10, page: 329}
+          - {code: "CSD 06104", name: "Information system Project Management", credits: 11, page: 329}
+          - {code: "FYP I", name: "Final Year Project –I", credits: 10, page: 329}
+      - nta_level: 6
+        semester: 2
+        modules:
+          - {code: "GSD 06203", name: "Supervisory Communication Skills", credits: 9, page: 330}
+          - {code: "CSD 06201", name: "Advanced Network Management", credits: 12, page: 330}
+          - {code: "CSD 06202", name: "Java Programming", credits: 11, page: 330}
+          - {code: "CSD 06203", name: "Fundamental of Data structures and Algorithms", credits: 9, page: 330}
+          - {code: "CSD 06204", name: "Microprocessor Technology", credits: 9, page: 330}
+          - {code: "ITT 06201", name: "Principles of Management", credits: 9, page: 331}
+          - {code: "FYP II", name: "Final Year Project –II", credits: 10, page: 331}
+  - name: Diploma in Cyber Security and Digital Forensics
+    semesters:
+      - nta_level: 4
+        semester: 1
+        modules:
+          - {code: "GST 04111", name: "Algebra and Trigonometry", credits: 6, page: 333}
+          - {code: "GST 04213", name: "Business Communication Skills", credits: 6, page: 333}
+          - {code: "GST 04204", name: "Entrepreneurship for Technicians", credits: 6, page: 333}
+          - {code: "CDT 04111", name: "Electronics Application in Computing", credits: 12, page: 333}
+          - {code: "CDT 04112", name: "Forensic investigation", credits: 12, page: 333}
+          - {code: "ITT 04111", name: "Computer application operations", credits: 12, page: 333}
+          - {code: "CST 04112", name: "Computer networks", credits: 12, page: 333}
+          - {code: "CST 04212", name: "Multimedia analysis", credits: 9, page: 333}
+      - nta_level: 4
+        semester: 2
+        modules:
+          - {code: "CDT 04213", name: "Python Programming", credits: 12, page: 334}
+          - {code: null, name: "Occupational Safety and Health practices", credits: 6, page: 334}
+          - {code: "ITT 04212", name: "Web Development", credits: 12, page: 334}
+          - {code: "GST 04211", name: "Linear Algebra, Complex Numbers and Statistics", credits: 6, page: 334}
+          - {code: "GST 04203", name: "Industrial Practical Training (IPT)", credits: 10, page: 334}
+      - nta_level: 5
+        semester: 1
+        modules:
+          - {code: "GST 05111", name: "Differentiation and Integration", credits: 6, page: 336}
+          - {code: "CDT 05111", name: "Database Systems", credits: 9, page: 336}
+          - {code: "CDT 05112", name: "Web Application Development", credits: 6, page: 337}
+          - {code: "CDT 05113", name: "Data communication", credits: 9, page: 337}
+          - {code: "CDT 05114", name: "Ethical hacking", credits: 9, page: 337}
+          - {code: "CDT 05115", name: "Operating systems", credits: 9, page: 337}
+          - {code: "CDT 05116", name: "Linux for Cyber Security", credits: 9, page: 337}
+      - nta_level: 5
+        semester: 2
+        modules:
+          - {code: "CDT 05211", name: "Internet of Things", credits: 9, page: 337}
+          - {code: "CDT 05212", name: "Cloud computing", credits: 9, page: 337}
+          - {code: "CDT 05213", name: "Web application security", credits: 9, page: 337}
+          - {code: "CDT 05214", name: "Digital forensic", credits: 9, page: 337}
+          - {code: "CDT 05215", name: "Information system audit", credits: 9, page: 338}
+          - {code: "CDT 05216", name: "Biometric Security", credits: 9, page: 338}
+          - {code: "ITT 05207", name: "Industrial Practical Training (IPT)", credits: 10, page: 338}
+      - nta_level: 6
+        semester: 1
+        modules:
+          - {code: "CDD 06111", name: "Code Exploit Using Python", credits: 8, page: 339}
+          - {code: "CDD 06112", name: "Fraud Forensic Auditing", credits: 6, page: 340}
+          - {code: "CDD 06113", name: "Blockchain Technology", credits: 4, page: 340}
+          - {code: "CDD 06114", name: "Artificial Intelligence in Security", credits: 4, page: 340}
+          - {code: "CDD 06115", name: "Cloud Computing and IoT Security", credits: 8, page: 340}
+          - {code: "CDD 06116", name: "Cyber Security Incident Management", credits: 4, page: 340}
+          - {code: "CDD 06117", name: "Project Design", credits: null, page: 340}
+      - nta_level: 6
+        semester: 2
+        modules:
+          - {code: "CDD 06211", name: "Encryption Technology", credits: 8, page: 340}
+          - {code: "CDD 06212", name: "Information Quality Assurance", credits: 6, page: 340}
+          - {code: "CDD 06213", name: "Database Security", credits: 8, page: 340}
+          - {code: "CDD 06214", name: "Mobile and Wireless Security", credits: 6, page: 340}
+          - {code: "CDD 06215", name: "Mobile Device Forensic", credits: 6, page: 341}
+          - {code: "CDD 06216", name: "Information Security Management", credits: 4, page: 341}
+          - {code: "CDD 06217", name: "Project Implementation", credits: 8, page: 341}
+  - name: Diploma in Multimedia and Animation Technology
+    semesters:
+      - nta_level: 4
+        semester: 1
+        modules:
+          - {code: "GST 04113", name: "Mathematics for Multimedia", credits: 6, page: 343}
+          - {code: "GST 04214", name: "Entrepreneurship for Technicians", credits: 4, page: 343}
+          - {code: "GST 04213", name: "Business Communication Skills", credits: 4, page: 343}
+          - {code: "MAT 04111", name: "Computer application operations", credits: 6, page: 343}
+          - {code: "MAT 04112", name: "Digital Art and Design", credits: 8, page: 343}
+          - {code: "MAT 04113", name: "Digital Photography", credits: 8, page: 343}
+          - {code: "MAT 04114", name: "Occupational Safety and Health Practices", credits: 4, page: 343}
+          - {code: "MAT 04115", name: "Introduction to Programming", credits: 6, page: 344}
+          - {code: "MAT 04116", name: "Computer Networks", credits: 4, page: 344}
+      - nta_level: 4
+        semester: 2
+        modules:
+          - {code: "MAT 04211", name: "Graphics Design", credits: 8, page: 344}
+          - {code: "MAT 04213", name: "Java Programming", credits: 8, page: 344}
+          - {code: "MAT 04214", name: "Sound Design and Production", credits: 8, page: 344}
+          - {code: "MAT 04215", name: "Industrial Practical Training (IPT)", credits: 7, page: 344}
+      - nta_level: 5
+        semester: 1
+        modules:
+          - {code: "MAT 05111", name: "Video Production", credits: 8, page: 346}
+          - {code: "MAT 05112", name: "Preproduction operations", credits: 4, page: 346}
+          - {code: "MAT 05113", name: "Database Management and Implementation", credits: 6, page: 346}
+          - {code: "MAT 05114", name: "Web Design", credits: 6, page: 346}
+          - {code: "MAT 05115", name: "Legal and Ethical Issues in Multimedia and Animation", credits: 4, page: 346}
+          - {code: "MAT 05116", name: "UI/UX Design", credits: 6, page: 346}
+          - {code: "MAT 05117", name: "Multimedia Project Management", credits: 6, page: 346}
+      - nta_level: 5
+        semester: 2
+        modules:
+          - {code: "MAT 05211", name: "2D Animation", credits: 8, page: 347}
+          - {code: "MAT 05212", name: "Web Programming", credits: 6, page: 347}
+          - {code: "MAT 05213", name: "Motion Graphics and Visual Effects (VFX)", credits: 8, page: 347}
+          - {code: "MAT 05214", name: "Programming for Mobile Devices", credits: 6, page: 347}
+          - {code: "MAT 05215", name: "Operating Systems", credits: 6, page: 347}
+          - {code: "MAT 05216", name: "Industrial Practical Training (IPT)", credits: 10, page: 347}
+  - name: Bachelor of Computer Science
+    semesters:
+      - nta_level: 7
+        semester: 1
+        modules:
+          - {code: null, name: "Programming in C", credits: 9, page: 353}
+          - {code: null, name: "Front-End Web Development", credits: 9, page: 353}
+          - {code: null, name: "Digital Electronics", credits: 6, page: 353}
+          - {code: null, name: "Computer Network Design", credits: 9, page: 353}
+          - {code: null, name: "Database Systems", credits: 9, page: 353}
+          - {code: "GSU 07112", name: "Applied Mathematics", credits: 6, page: 353}
+          - {code: "GSU 07114", name: "Entrepreneurship", credits: 6, page: 353}
+          - {code: "GSU 07113", name: "Technical Communication Skills", credits: 6, page: 353}
+      - nta_level: 7
+        semester: 2
+        modules:
+          - {code: null, name: "Data Structure and Algorithms", credits: 9, page: 354}
+          - {code: null, name: "Back-End Web Development", credits: 9, page: 354}
+          - {code: null, name: "Operating Systems", credits: 6, page: 354}
+          - {code: null, name: "Probability and Statistics", credits: 6, page: 354}
+          - {code: null, name: "Python Programming", credits: 9, page: 354}
+          - {code: null, name: "Computer Security", credits: 6, page: 354}
+          - {code: null, name: "Multimedia", credits: 6, page: 354}
+          - {code: null, name: "Industrial Practical Training", credits: 10, page: 354}
+      - nta_level: 7
+        semester: 3
+        modules:
+          - {code: null, name: "OOP Using Java", credits: 9, page: 355}
+          - {code: null, name: "Encryption Technology", credits: 6, page: 355}
+          - {code: null, name: "Communication Networks", credits: 9, page: 355}
+          - {code: null, name: "Computer Architecture", credits: 6, page: 355}
+          - {code: null, name: "Software Engineering", credits: 9, page: 355}
+          - {code: null, name: "Intelligent Systems", credits: 9, page: 355}
+          - {code: null, name: "Differential Equations", credits: 6, page: 355}
+          - {code: null, name: "Database Management", credits: 6, page: 355}
+      - nta_level: 7
+        semester: 4
+        modules:
+          - {code: null, name: "Mobile Applications Development", credits: 9, page: 356}
+          - {code: null, name: "Legal Issues in ICT", credits: 6, page: 356}
+          - {code: null, name: "Industrial Practical Training", credits: 10, page: 356}
+      - nta_level: 8
+        semester: 1
+        modules:
+          - {code: null, name: "Cloud Computing", credits: 6, page: 357}
+          - {code: null, name: "Internet of Things", credits: 12, page: 357}
+          - {code: null, name: "Data Analytics", credits: 12, page: 357}
+          - {code: null, name: "Wireless Technology", credits: 9, page: 357}
+          - {code: null, name: "Ethical Hacking", credits: 9, page: 357}
+          - {code: null, name: "Project Design", credits: 12, page: 357}
+      - nta_level: 8
+        semester: 2
+        modules:
+          - {code: null, name: "Mobile Security", credits: 9, page: 357}
+          - {code: null, name: "Information System Security", credits: null, page: 357}
+          - {code: null, name: "System Administration", credits: null, page: 357}
+          - {code: null, name: "Network Management and Administration", credits: null, page: 357}
+          - {code: null, name: "Project Implementation", credits: null, page: 357}
+  - name: Bachelor of Information Technology
+    semesters:
+      - nta_level: 7
+        semester: 1
+        modules:
+          - {code: null, name: "Programming in C", credits: 9, page: 359}
+          - {code: null, name: "Front-End Web Development", credits: 9, page: 359}
+          - {code: null, name: "Digital Electronics", credits: 6, page: 359}
+          - {code: null, name: "Computer Network Design", credits: 9, page: 359}
+          - {code: null, name: "Database Systems", credits: 9, page: 359}
+          - {code: "GSU 07112", name: "Algebra and Matrices", credits: 4, page: 359}
+          - {code: "GSU 07114", name: "Entrepreneurship", credits: 4, page: 359}
+          - {code: "GSU 07113", name: "Technical Communication Skills", credits: 4, page: 359}
+      - nta_level: 7
+        semester: 2
+        modules:
+          - {code: null, name: "Data Structure and Algorithms", credits: 9, page: 360}
+          - {code: null, name: "Back-End Web Development", credits: 9, page: 360}
+          - {code: null, name: "Operating Systems", credits: 6, page: 360}
+          - {code: null, name: "Python Programming", credits: 9, page: 360}
+          - {code: null, name: "Computer Security", credits: 6, page: 360}
+          - {code: null, name: "Multimedia", credits: 6, page: 360}
+          - {code: null, name: "Industrial Practical Training", credits: 10, page: 360}
+      - nta_level: 7
+        semester: 3
+        modules:
+          - {code: null, name: "Java Programming", credits: 9, page: 361}
+          - {code: null, name: "Communication Networks", credits: 9, page: 361}
+          - {code: null, name: "Computer Architecture", credits: 9, page: 361}
+          - {code: null, name: "System Analysis and Design", credits: 9, page: 361}
+          - {code: null, name: "Statistics and Statistical Applications", credits: 6, page: 361}
+          - {code: null, name: "Intelligent Systems", credits: 9, page: 361}
+          - {code: null, name: "Database Management", credits: 9, page: 361}
+      - nta_level: 7
+        semester: 4
+        modules:
+          - {code: null, name: "Mobile Applications Development", credits: 9, page: 362}
+          - {code: null, name: "Human Computer Interactions", credits: 6, page: 362}
+          - {code: null, name: "Blockchain Technology", credits: 6, page: 362}
+          - {code: null, name: "Machine Learning", credits: 9, page: 362}
+          - {code: null, name: "Wireless Networks", credits: 9, page: 362}
+          - {code: null, name: "Laws in ICT", credits: 6, page: 362}
+          - {code: null, name: "Research Methodology", credits: 6, page: 362}
+          - {code: null, name: "Industrial Practical Training", credits: 9, page: 362}
+      - nta_level: 8
+        semester: 1
+        modules:
+          - {code: null, name: "Data Analytics", credits: 9, page: 363}
+          - {code: null, name: "Cloud Computing", credits: 6, page: 363}
+          - {code: null, name: "IT Project Management", credits: 12, page: 363}
+          - {code: null, name: "3D Printing", credits: 9, page: 363}
+          - {code: null, name: "Ethics in Information Technology", credits: 9, page: 363}
+          - {code: null, name: "Undergraduate Project Design", credits: 15, page: 363}
+      - nta_level: 8
+        semester: 2
+        modules:
+          - {code: null, name: "Ethical Hacking", credits: 12, page: 364}
+          - {code: null, name: "Information System Auditing", credits: 9, page: 364}
+          - {code: null, name: "Server Administration", credits: 12, page: 364}
+          - {code: null, name: "Network Management and Administration", credits: 12, page: 364}
+          - {code: null, name: "Undergraduate Project Implementation", credits: 15, page: 364}
