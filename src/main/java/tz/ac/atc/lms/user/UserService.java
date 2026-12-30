@@ -10,10 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService implements UserDetailsService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
+    private final OnboardingCatalogue catalogue;
 
-    public UserService(UserRepository users, PasswordEncoder encoder) {
+    public UserService(
+            UserRepository users, PasswordEncoder encoder, OnboardingCatalogue catalogue) {
         this.users = users;
         this.encoder = encoder;
+        this.catalogue = catalogue;
     }
 
     /** Public registration creates an account without granting an application role. */
@@ -38,8 +41,14 @@ public class UserService implements UserDetailsService {
                     || form.programme() == null
                     || form.programme().isBlank()
                     || form.ntaLevel() == null
-                    || form.yearOfStudy() == null)
+                    || form.ntaLevel().isBlank())
                 throw new IllegalArgumentException("Complete all student fields");
+            OnboardingCatalogue.Programme programme =
+                    catalogue.findProgramme(form.department(), form.programme());
+            if (programme == null)
+                throw new IllegalArgumentException("Choose a programme in the selected department");
+            if (!catalogue.containsNtaLevel(programme.award(), form.ntaLevel()))
+                throw new IllegalArgumentException("Choose an NTA level for the programme award");
             String number = form.registrationNumber().strip();
             if (users.existsStudentNumber(number))
                 throw new IllegalArgumentException("Registration number already exists");
@@ -49,10 +58,10 @@ public class UserService implements UserDetailsService {
                             user.getEmail(),
                             user.getPasswordHash(),
                             number,
-                            form.department().strip(),
-                            form.programme().strip(),
+                            form.department(),
+                            programme.name(),
                             form.ntaLevel(),
-                            form.yearOfStudy(),
+                            catalogue.yearOfStudy(form.ntaLevel()),
                             form.phone().strip());
         } else if (role.equals("LECTURER")) {
             if (form.staffNumber() == null
@@ -60,6 +69,10 @@ public class UserService implements UserDetailsService {
                     || form.title() == null
                     || form.title().isBlank())
                 throw new IllegalArgumentException("Complete all lecturer fields");
+            if (!catalogue.containsDepartment(form.department()))
+                throw new IllegalArgumentException("Choose a valid department");
+            if (!catalogue.containsTitle(form.title()))
+                throw new IllegalArgumentException("Choose a valid lecturer title");
             String number = form.staffNumber().strip();
             if (users.existsInstructorNumber(number))
                 throw new IllegalArgumentException("Staff number already exists");
@@ -69,8 +82,8 @@ public class UserService implements UserDetailsService {
                             user.getEmail(),
                             user.getPasswordHash(),
                             number,
-                            form.department().strip(),
-                            form.title().strip(),
+                            form.department(),
+                            form.title(),
                             form.phone().strip(),
                             false);
         } else {

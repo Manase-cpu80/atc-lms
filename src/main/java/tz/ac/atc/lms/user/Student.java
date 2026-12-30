@@ -11,7 +11,7 @@ public class Student extends User {
 
     private String department;
     private String programme;
-    private Integer ntaLevel;
+    private String ntaLevel;
     private Integer yearOfStudy;
     private String phone;
 
@@ -28,7 +28,7 @@ public class Student extends User {
             String registrationNumber,
             String department,
             String programme,
-            Integer ntaLevel,
+            String ntaLevel,
             Integer yearOfStudy,
             String phone) {
         super(name, email, passwordHash);
@@ -38,6 +38,14 @@ public class Student extends User {
         this.ntaLevel = ntaLevel;
         this.yearOfStudy = yearOfStudy;
         this.phone = phone;
+    }
+
+    public String getNtaLevel() {
+        return ntaLevel;
+    }
+
+    public Integer getYearOfStudy() {
+        return yearOfStudy;
     }
 
     @Override

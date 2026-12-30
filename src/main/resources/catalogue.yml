@@ -1,0 +1,95 @@
+departments:
+  Automotive Engineering:
+    programmes:
+      - award: D
+        name: Automotive
+      - award: D
+        name: Auto Electrical and Electronics
+      - award: D
+        name: Heavy Duty Equipment
+      - award: B
+        name: Automotive Electronics
+  Civil Engineering:
+    programmes:
+      - award: D
+        name: Civil
+      - award: D
+        name: Civil and Irrigation
+      - award: D
+        name: Architecture
+      - award: B
+        name: Civil
+      - award: B
+        name: Civil and Irrigation
+  Transportation Engineering:
+    programmes:
+      - award: D
+        name: Civil and Highway
+      - award: B
+        name: Civil and Highway
+  Electrical Engineering:
+    programmes:
+      - award: D
+        name: Electrical
+      - award: D
+        name: Electrical and Biomedical
+      - award: D
+        name: Electronics and Telecommunication
+      - award: D
+        name: Electrical and Hydropower
+      - award: D
+        name: Instrumentation
+      - award: B
+        name: Electrical and Automation
+      - award: B
+        name: Electrical and Biomedical
+      - award: B
+        name: Renewable Energy
+  Mechanical Engineering:
+    programmes:
+      - award: D
+        name: Mechanical
+      - award: D
+        name: Pipe Works, Oil and Gas
+      - award: B
+        name: Mechanical
+      - award: B
+        name: Mechatronics and Material
+  Applied Sciences and Social Studies:
+    programmes:
+      - award: D
+        name: Laboratory Science and Technology
+      - award: B
+        name: Laboratory Science and Industrial Technology
+  Information and Communication Technology:
+    programmes:
+      - award: D
+        name: Information Technology
+      - award: D
+        name: Computer Science
+      - award: D
+        name: Cyber Security and Digital Forensics
+      - award: D
+        name: Multimedia and Animation
+      - award: B
+        name: Information Technology
+      - award: B
+        name: Computer Science
+lecturerTitles:
+  - Tutorial Assistant
+  - Assistant Lecturer
+  - Lecturer
+  - Senior Lecturer
+  - Associate Professor
+  - Professor
+awards:
+  D:
+    ntaLevels:
+      "4": 1
+      "5": 2
+      "6": 3
+  B:
+    ntaLevels:
+      "7-1": 1
+      "7-2": 2
+      "8": 3
