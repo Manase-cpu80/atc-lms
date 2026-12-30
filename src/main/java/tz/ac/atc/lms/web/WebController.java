@@ -4,22 +4,31 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.List;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tz.ac.atc.lms.course.Course;
+import tz.ac.atc.lms.course.Lesson;
+import tz.ac.atc.lms.course.StudentCurriculumService;
 import tz.ac.atc.lms.user.*;
 
 @Controller
 public class WebController {
     private final UserService users;
     private final OnboardingCatalogue catalogue;
+    private final StudentCurriculumService studentCurriculum;
 
-    public WebController(UserService users, OnboardingCatalogue catalogue) {
+    public WebController(
+            UserService users,
+            OnboardingCatalogue catalogue,
+            StudentCurriculumService studentCurriculum) {
         this.users = users;
         this.catalogue = catalogue;
+        this.studentCurriculum = studentCurriculum;
     }
 
     @GetMapping("/login")
@@ -113,8 +122,54 @@ public class WebController {
 
     @GetMapping({"/student", "/instructor", "/admin"})
     String dashboard(Principal principal, Model model) {
-        model.addAttribute("user", users.findByEmail(principal.getName()));
+        User user = users.findByEmail(principal.getName());
+        model.addAttribute("user", user);
+        if (user instanceof Student student)
+            model.addAttribute("modulesBySemester", studentCurriculum.modulesFor(student));
         return "dashboard";
+    }
+
+    @GetMapping("/student/modules/{courseId}")
+    String studentModule(@PathVariable long courseId, Principal principal, Model model) {
+        Student student = requireStudent(principal);
+        Course course = studentCurriculum.requireStudentModule(student, courseId);
+        model.addAttribute("user", student);
+        model.addAttribute("course", course);
+        model.addAttribute(
+                "lessons",
+                course.getModules().stream()
+                        .flatMap(module -> module.getLessons().stream())
+                        .toList());
+        return "student-module";
+    }
+
+    @GetMapping("/student/modules/{courseId}/lessons/{lessonId}")
+    String studentLesson(
+            @PathVariable long courseId,
+            @PathVariable long lessonId,
+            Principal principal,
+            Model model) {
+        Student student = requireStudent(principal);
+        Course course = studentCurriculum.requireStudentModule(student, courseId);
+        Lesson lesson = studentCurriculum.requireStudentLesson(student, courseId, lessonId);
+        List<Lesson> lessons =
+                course.getModules().stream()
+                        .flatMap(module -> module.getLessons().stream())
+                        .toList();
+        model.addAttribute("user", student);
+        model.addAttribute("course", course);
+        model.addAttribute("lesson", lesson);
+        model.addAttribute("lessonNumber", lessons.indexOf(lesson) + 1);
+        model.addAttribute("lessonCount", lessons.size());
+        return "student-lesson";
+    }
+
+    private Student requireStudent(Principal principal) {
+        User user = users.findByEmail(principal.getName());
+        if (!(user instanceof Student student))
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "A student account is required");
+        return student;
     }
 
     private void addOnboardingCatalogue(Model model) {
