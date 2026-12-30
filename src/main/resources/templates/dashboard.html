@@ -33,10 +33,6 @@
       </a>
     </div>
   </section>
-  <section th:if="${user.role() == 'ADMIN'}" class="d-flex gap-3 flex-wrap">
-    <a class="btn btn-primary" th:href="@{/admin/lecturers}">Approve lecturers</a>
-    <a class="btn btn-outline-primary" th:href="@{/admin/modules}">Assign curriculum modules</a>
-  </section>
 </main>
 </div></body>
 </html>

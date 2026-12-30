@@ -47,6 +47,21 @@ class SecurityTest {
     }
 
     @Test
+    void adminDashboardUsesSidebarInsteadOfRepeatingNavigationButtons() throws Exception {
+        String html =
+                mvc.perform(get("/admin").with(user(ADMIN_EMAIL).roles("ADMIN")))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
+
+        assertTrue(html.contains("href=\"/admin/users\""));
+        assertTrue(html.contains("href=\"/admin/modules\""));
+        assertFalse(html.contains("Approve lecturers"));
+        assertFalse(html.contains("Assign curriculum modules"));
+    }
+
+    @Test
     void usersCannotOpenDashboardsForOtherRoles() throws Exception {
         assertForbidden(STUDENT_EMAIL, "STUDENT", "/instructor");
         assertForbidden(STUDENT_EMAIL, "STUDENT", "/admin");
