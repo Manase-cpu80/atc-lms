@@ -11,4 +11,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             String programme, Integer ntaLevel, Integer semester, String title);
 
     List<Course> findByPublishedTrue();
+
+    List<Course> findByProgrammeAndNtaLevelAndSemesterInOrderBySemesterAscTitleAsc(
+            String programme, Integer ntaLevel, List<Integer> semesters);
 }

@@ -4,12 +4,29 @@
 <body><div class="shell">
 <nav class="side"><strong>ATC Learning</strong>
   <a class="active" th:href="@{${user.dashboardPath()}}">Dashboard</a>
-  <span th:each="item : ${user.menu()}" th:text="${item + ' (soon)'}"></span>
+  <span th:each="item : ${user.menu()}" th:text="${item == 'My courses' ? item : item + ' (soon)'}"></span>
   <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
 </nav>
 <main class="p-4 flex-fill">
   <h1 th:text="'Welcome, ' + ${user.name}"></h1>
-  <div class="card card-body">Your courses will appear here.</div>
+  <section th:if="${user.role() == 'STUDENT'}">
+    <h2>My courses</h2>
+    <p th:if="${modulesBySemester.isEmpty()}">No modules match your programme and NTA level yet.</p>
+    <div th:each="semester : ${modulesBySemester}" class="mb-4">
+      <h3 th:text="'Semester ' + ${semester.key}"></h3>
+      <div class="list-group">
+        <div th:each="module : ${semester.value}" class="list-group-item d-flex justify-content-between align-items-center gap-3">
+          <div>
+            <strong th:text="${module.module.name}"></strong>
+            <span class="text-secondary ms-2" th:if="${module.module.code != null}" th:text="${module.module.code}"></span>
+          </div>
+          <a th:if="${module.hasPublishedLessons()}" class="btn btn-primary btn-sm" th:href="@{/student/modules/{id}(id=${module.course.id})}" th:text="'Open module · ' + ${module.publishedLessonCount} + ' lessons'"></a>
+          <span th:unless="${module.hasPublishedLessons()}" class="text-secondary">No lessons yet</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div th:unless="${user.role() == 'STUDENT'}" class="card card-body">Your courses will appear here.</div>
 </main>
 </div></body>
 </html>

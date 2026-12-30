@@ -44,6 +44,14 @@ public class Student extends User {
         return ntaLevel;
     }
 
+    public String getProgramme() {
+        return programme;
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+
     public Integer getYearOfStudy() {
         return yearOfStudy;
     }
