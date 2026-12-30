@@ -1,1 +1,33 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecturer approvals | ATC Learning</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body><main class="container py-5"><h1>Lecturer approvals</h1><p>Review lecturer accounts waiting for approval.</p><div class="card card-body" th:if="${#lists.isEmpty(lecturers)}">No lecturer applications are waiting.</div><article class="card card-body mb-3" th:each="lecturer : ${lecturers}"><h2 th:text="${lecturer.name}"></h2><p th:text="${lecturer.email + ' · ' + lecturer.staffNumber}"></p><form th:action="@{'/admin/lecturers/' + ${lecturer.id} + '/approve'}" method="post"><button class="btn btn-success">Approve</button></form><form th:action="@{'/admin/lecturers/' + ${lecturer.id} + '/reject'}" method="post"><button class="btn btn-danger">Reject</button></form></article></main></body></html>
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>User approvals | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="shell">
+<nav class="side"><strong>ATC Learning</strong>
+  <a th:href="@{/admin}">Dashboard</a>
+  <th:block th:each="item : ${user.menu()}">
+    <a th:if="${item == 'Users'}" class="active" th:href="@{/admin/users}">Users <span class="badge bg-primary ms-1" th:if="${!#lists.isEmpty(lecturers)}" th:text="${lecturers.size()}"></span></a>
+    <span th:unless="${item == 'Users'}" th:text="${item + ' (soon)'}"></span>
+  </th:block>
+  <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
+</nav>
+<main class="p-4 flex-fill">
+  <h1>User approvals</h1>
+  <p class="text-secondary">Review lecturer profiles waiting for approval.</p>
+  <div class="card card-body" th:if="${#lists.isEmpty(lecturers)}">No lecturer applications are waiting.</div>
+  <article class="card card-body mb-3" th:each="lecturer : ${lecturers}">
+    <h2 th:text="${lecturer.name}"></h2>
+    <p th:text="${lecturer.email}"></p>
+    <dl class="row mb-3">
+      <dt class="col-sm-2">Staff number</dt><dd class="col-sm-10" th:text="${lecturer.staffNumber}"></dd>
+      <dt class="col-sm-2">Department</dt><dd class="col-sm-10" th:text="${lecturer.department}"></dd>
+      <dt class="col-sm-2">Title</dt><dd class="col-sm-10" th:text="${lecturer.title}"></dd>
+      <dt class="col-sm-2">Phone</dt><dd class="col-sm-10" th:text="${lecturer.phone}"></dd>
+    </dl>
+    <div class="d-flex gap-2">
+      <form th:action="@{'/admin/users/' + ${lecturer.id} + '/approve'}" method="post"><button class="btn btn-success">Approve</button></form>
+      <form th:action="@{'/admin/users/' + ${lecturer.id} + '/reject'}" method="post"><button class="btn btn-danger">Reject</button></form>
+    </div>
+  </article>
+</main>
+</div></body>
+</html>

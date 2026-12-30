@@ -45,6 +45,18 @@ public class Instructor extends User {
         return staffNumber;
     }
 
+    public String getDepartment() {
+        return department;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
     public void approve() {
         this.approved = true;
     }
