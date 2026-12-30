@@ -8,6 +8,13 @@ public record OnboardingForm(
         @NotBlank @Size(max = 40) String phone,
         @Size(max = 40) String registrationNumber,
         @Size(max = 100) String programme,
-        @NotBlank String ntaLevel,
+        String ntaLevel,
         @Size(max = 40) String staffNumber,
-        @Size(max = 80) String title) {}
+        @Size(max = 80) String title) {
+    @AssertTrue(message = "Choose an NTA level for student onboarding")
+    public boolean isNtaLevelRequiredForStudent() {
+        return role == null
+                || !role.strip().equalsIgnoreCase("STUDENT")
+                || (ntaLevel != null && !ntaLevel.isBlank());
+    }
+}
