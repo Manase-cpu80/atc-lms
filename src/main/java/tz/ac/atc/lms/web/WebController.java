@@ -107,22 +107,23 @@ public class WebController {
                 : "redirect:" + user.dashboardPath();
     }
 
-    @GetMapping("/admin/lecturers")
-    String pendingLecturers(Model model) {
+    @GetMapping({"/admin/users", "/admin/lecturers"})
+    String pendingLecturers(Principal principal, Model model) {
+        model.addAttribute("user", users.findByEmail(principal.getName()));
         model.addAttribute("lecturers", users.pendingLecturers());
         return "lecturers";
     }
 
-    @PostMapping("/admin/lecturers/{id}/approve")
+    @PostMapping({"/admin/users/{id}/approve", "/admin/lecturers/{id}/approve"})
     String approveLecturer(@PathVariable long id) {
         users.approveLecturer(id, true);
-        return "redirect:/admin/lecturers";
+        return "redirect:/admin/users";
     }
 
-    @PostMapping("/admin/lecturers/{id}/reject")
+    @PostMapping({"/admin/users/{id}/reject", "/admin/lecturers/{id}/reject"})
     String rejectLecturer(@PathVariable long id) {
         users.approveLecturer(id, false);
-        return "redirect:/admin/lecturers";
+        return "redirect:/admin/users";
     }
 
     @GetMapping("/")
@@ -138,6 +139,9 @@ public class WebController {
     String dashboard(Principal principal, Model model) {
         User user = users.findByEmail(principal.getName());
         model.addAttribute("user", user);
+        if (user instanceof Admin) {
+            model.addAttribute("pendingUserCount", users.pendingLecturers().size());
+        }
         if (user instanceof Student student) {
             Map<Integer, List<StudentCurriculumService.StudentModuleSummary>> modules =
                     studentCurriculum.modulesFor(student);

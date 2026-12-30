@@ -191,11 +191,58 @@ class OnboardingSecurityTest {
     void studentCannotOpenLecturerApprovalPageOrApproveAccounts() throws Exception {
         mvc.perform(get("/admin/lecturers").with(user("ordinary-student").roles("STUDENT")))
                 .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/users").with(user("ordinary-student").roles("STUDENT")))
+                .andExpect(status().isForbidden());
         mvc.perform(
                         post("/admin/lecturers/1/approve")
                                 .with(user("ordinary-student").roles("STUDENT"))
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminCanApproveOrRejectLecturerUsers() throws Exception {
+        String approvedEmail = "admin-approve-user@atc.ac.tz";
+        String rejectedEmail = "admin-reject-user@atc.ac.tz";
+        users.registerStudent(new RegistrationForm("Approve Me", approvedEmail, "secret-pass"));
+        users.registerStudent(new RegistrationForm("Reject Me", rejectedEmail, "secret-pass"));
+        users.completeOnboarding(approvedEmail, lecturerForm("STF-APPROVE"));
+        users.completeOnboarding(rejectedEmail, lecturerForm("STF-REJECT"));
+        String adminEmail = "admin-user-review@atc.ac.tz";
+        repository.save(new Admin("User Reviewer", adminEmail, "hash"));
+        Instructor approved = (Instructor) repository.findByEmail(approvedEmail).orElseThrow();
+        Instructor rejected = (Instructor) repository.findByEmail(rejectedEmail).orElseThrow();
+
+        mvc.perform(get("/admin/users").with(user(adminEmail).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("lecturers"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(approvedEmail)))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(rejectedEmail)))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/modules")))
+                .andExpect(
+                        content()
+                                .string(
+                                        org.hamcrest.Matchers.not(
+                                                org.hamcrest.Matchers.containsString(
+                                                        "Assign modules (soon)"))));
+        mvc.perform(get("/admin").with(user(adminEmail).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/users")))
+                .andExpect(
+                        content().string(org.hamcrest.Matchers.containsString("/admin/modules")));
+        mvc.perform(
+                        post("/admin/users/" + approved.getId() + "/approve")
+                                .with(user(adminEmail).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"));
+        assertTrue(((Instructor) repository.findByEmail(approvedEmail).orElseThrow()).isApproved());
+
+        mvc.perform(
+                        post("/admin/users/" + rejected.getId() + "/reject")
+                                .with(user(adminEmail).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(redirectedUrl("/admin/users"));
+        assertTrue(repository.findByEmail(rejectedEmail).isEmpty());
     }
 
     @Test
