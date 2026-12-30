@@ -1,10 +1,12 @@
 package tz.ac.atc.lms;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -50,15 +52,20 @@ class StageOneContentControllerTest {
 
         mvc.perform(get("/instructor/modules").with(user(ownerEmail).roles("INSTRUCTOR")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("instructor-modules"));
+                .andExpect(view().name("instructor-modules"))
+                .andExpect(content().string(containsString("/instructor/modules")))
+                .andExpect(content().string(containsString("/instructor")));
         mvc.perform(
                         get("/instructor/modules/" + course.getId())
                                 .with(user(ownerEmail).roles("INSTRUCTOR")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("instructor-module"));
+                .andExpect(view().name("instructor-module"))
+                .andExpect(content().string(containsString("/instructor/modules")));
         mvc.perform(get("/admin/modules").with(user(admin.getEmail()).roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("admin-module-assignments"));
+                .andExpect(view().name("admin-module-assignments"))
+                .andExpect(content().string(containsString("/admin/users")))
+                .andExpect(content().string(containsString("/admin/modules")));
 
         mvc.perform(
                         post("/admin/modules/" + course.getId() + "/assign")

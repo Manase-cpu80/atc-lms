@@ -2,12 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>User approvals | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body><div class="shell">
-<nav class="side"><strong>ATC Learning</strong>
-  <a th:href="@{/admin}">Dashboard</a>
-  <a class="active" th:href="@{/admin/users}">Users <span class="badge bg-primary ms-1" th:if="${!#lists.isEmpty(lecturers)}" th:text="${lecturers.size()}"></span></a>
-  <a th:href="@{/admin/modules}">Assign modules</a>
-  <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
-</nav>
+<nav th:replace="~{sidebar :: sidebar(${user}, 'Users')}"></nav>
 <main class="p-4 flex-fill">
   <h1>User approvals</h1>
   <p class="text-secondary">Review lecturer profiles waiting for approval.</p>

@@ -1,0 +1,11 @@
+<nav class="side" th:fragment="sidebar(user, activeItem)">
+  <strong>ATC Learning</strong>
+  <a th:href="@{${user.dashboardPath()}}" th:classappend="${activeItem == 'Dashboard'} ? ' active'">Dashboard</a>
+  <a th:if="${user.role() == 'STUDENT'}" th:href="@{/student}" th:classappend="${activeItem == 'My courses'} ? ' active'">My courses</a>
+  <a th:if="${user.role() == 'INSTRUCTOR'}" th:href="@{/instructor/modules}" th:classappend="${activeItem == 'My modules'} ? ' active'">My modules</a>
+  <th:block th:if="${user.role() == 'ADMIN'}">
+    <a th:href="@{/admin/users}" th:classappend="${activeItem == 'Users'} ? ' active'">Users <span class="badge bg-primary ms-1" th:if="${pendingUserCount != null and pendingUserCount > 0}" th:text="${pendingUserCount}"></span></a>
+    <a th:href="@{/admin/modules}" th:classappend="${activeItem == 'Assign modules'} ? ' active'">Assign modules</a>
+  </th:block>
+  <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
+</nav>

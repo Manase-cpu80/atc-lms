@@ -29,6 +29,7 @@ public class AdminModuleController {
         model.addAttribute("user", requireAdmin(principal));
         model.addAttribute("modules", courses.allModules());
         model.addAttribute("lecturers", users.approvedLecturers());
+        model.addAttribute("pendingUserCount", users.pendingLecturers().size());
         return "admin-module-assignments";
     }
 

@@ -110,7 +110,9 @@ public class WebController {
     @GetMapping({"/admin/users", "/admin/lecturers"})
     String pendingLecturers(Principal principal, Model model) {
         model.addAttribute("user", users.findByEmail(principal.getName()));
-        model.addAttribute("lecturers", users.pendingLecturers());
+        List<Instructor> lecturers = users.pendingLecturers();
+        model.addAttribute("lecturers", lecturers);
+        model.addAttribute("pendingUserCount", lecturers.size());
         return "lecturers";
     }
 

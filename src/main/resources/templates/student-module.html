@@ -2,11 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${course.title} + ' | ATC Learning'">ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body><div class="shell">
-<nav class="side"><strong>ATC Learning</strong>
-  <a th:href="@{/student}">Dashboard</a>
-  <a class="active" th:href="@{/student}">My courses</a>
-  <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
-</nav>
+<nav th:replace="~{sidebar :: sidebar(${user}, 'My courses')}"></nav>
 <main class="p-4 flex-fill">
   <a th:href="@{/student}">← My courses</a>
   <h1 class="mt-3" th:text="${course.title}"></h1>

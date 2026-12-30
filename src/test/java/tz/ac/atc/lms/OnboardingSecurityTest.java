@@ -218,6 +218,8 @@ class OnboardingSecurityTest {
                 .andExpect(view().name("lecturers"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(approvedEmail)))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(rejectedEmail)))
+                .andExpect(
+                        content().string(org.hamcrest.Matchers.containsString("href=\"/admin\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/modules")))
                 .andExpect(
                         content()
