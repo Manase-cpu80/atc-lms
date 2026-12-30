@@ -7,6 +7,38 @@
   <h1>Assign modules</h1>
   <p class="text-secondary">Each module can be managed by its assigned approved lecturer.</p>
   <div th:if="${lecturers.isEmpty()}" class="alert alert-warning">Approve a lecturer before assigning modules.</div>
+  <section class="card mb-3" aria-labelledby="module-filter-heading">
+    <div class="card-header"><h2 id="module-filter-heading" class="card-title">Filter modules</h2></div>
+    <form class="card-body" th:action="@{/admin/modules}" method="get">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="course-filter">Course</label>
+          <select class="form-select" id="course-filter" name="course">
+            <option value="">All courses</option>
+            <option th:each="courseOption : ${availableCourses}" th:value="${courseOption}" th:text="${courseOption}" th:selected="${selectedCourse == courseOption}"></option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="year-filter">Year of study</label>
+          <select class="form-select" id="year-filter" name="yearOfStudy">
+            <option value="">All years</option>
+            <option th:each="year : ${studyYears}" th:value="${year}" th:text="'Year ' + ${year}" th:selected="${selectedYearOfStudy == year}"></option>
+          </select>
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label" for="semester-filter">Semester</label>
+          <select class="form-select" id="semester-filter" name="semester">
+            <option value="">All semesters</option>
+            <option th:each="semesterOption : ${semesters}" th:value="${semesterOption}" th:text="'Semester ' + ${semesterOption}" th:selected="${selectedSemester == semesterOption}"></option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+          <button class="btn btn-primary flex-fill" type="submit">Filter</button>
+          <a class="btn btn-outline-secondary" th:href="@{/admin/modules}">Clear</a>
+        </div>
+      </div>
+    </form>
+  </section>
   <div class="list-group">
     <div th:each="module : ${modules}" class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
       <div>
@@ -21,6 +53,7 @@
         <button class="btn btn-primary" type="submit" th:disabled="${lecturers.isEmpty()}">Assign</button>
       </form>
     </div>
+    <div th:if="${modules.isEmpty()}" class="list-group-item text-secondary">No modules match these filters.</div>
   </div>
 </main>
 </div></body>
