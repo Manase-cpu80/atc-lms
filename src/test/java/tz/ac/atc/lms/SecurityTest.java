@@ -57,6 +57,54 @@ class SecurityTest {
     }
 
     @Test
+    void stageOneActionsRejectRolesWithoutPermission() throws Exception {
+        assertForbidden(STUDENT_EMAIL, "STUDENT", "/instructor/modules");
+        assertForbidden(STUDENT_EMAIL, "STUDENT", "/instructor/modules/1");
+        assertForbidden(ADMIN_EMAIL, "ADMIN", "/instructor/modules");
+        assertForbidden(STUDENT_EMAIL, "STUDENT", "/admin/modules");
+        assertForbidden(INSTRUCTOR_EMAIL, "INSTRUCTOR", "/admin/modules");
+
+        String[] instructorPosts = {
+            "/instructor/modules/1/sections",
+            "/instructor/modules/1/sections/1/edit",
+            "/instructor/modules/1/sections/1/delete",
+            "/instructor/modules/1/publish",
+            "/instructor/modules/1/unpublish",
+            "/instructor/modules/1/sections/1/lessons",
+            "/instructor/modules/1/sections/1/lessons/1/edit",
+            "/instructor/modules/1/sections/1/lessons/1/delete",
+            "/instructor/modules/1/sections/1/lessons/1/publish",
+            "/instructor/modules/1/sections/1/lessons/1/unpublish"
+        };
+        for (String path : instructorPosts) {
+            mvc.perform(post(path).with(user(STUDENT_EMAIL).roles("STUDENT")).with(csrf()))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(
+                        post("/admin/modules/1/assign")
+                                .param("lecturerId", "1")
+                                .with(user(STUDENT_EMAIL).roles("STUDENT"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/modules/1/assign")
+                                .param("lecturerId", "1")
+                                .with(user(INSTRUCTOR_EMAIL).roles("INSTRUCTOR"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(
+                        get("/student/modules/1/lessons/1/notes")
+                                .with(user(INSTRUCTOR_EMAIL).roles("INSTRUCTOR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/student/modules/1/lessons/1/complete")
+                                .with(user(INSTRUCTOR_EMAIL).roles("INSTRUCTOR"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void signedOutVisitorsCanLoadTheCollegeLogo() throws Exception {
         mvc.perform(get("/images/atc-logo.png"))
                 .andExpect(status().isOk())
@@ -106,7 +154,12 @@ class SecurityTest {
     private void assertDashboard(String email, String role, String path) throws Exception {
         mvc.perform(get(path).with(user(email).roles(role)))
                 .andExpect(status().isOk())
-                .andExpect(view().name("dashboard"));
+                .andExpect(view().name("dashboard"))
+                .andExpect(
+                        content()
+                                .string(
+                                        org.hamcrest.Matchers.not(
+                                                org.hamcrest.Matchers.containsString("soon"))));
     }
 
     private void assertForbidden(String email, String role, String path) throws Exception {

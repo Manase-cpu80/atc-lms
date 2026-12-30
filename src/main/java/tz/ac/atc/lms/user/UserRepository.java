@@ -19,4 +19,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
             @org.springframework.data.repository.query.Param("number") String number);
 
     java.util.List<Instructor> findAllByApprovedFalse();
+
+    java.util.List<Instructor> findAllByApprovedTrueOrderByNameAsc();
+
+    @org.springframework.data.jpa.repository.Query(
+            "select i from Instructor i where i.id = :id and i.approved = true")
+    java.util.Optional<Instructor> findApprovedInstructorById(
+            @org.springframework.data.repository.query.Param("id") Long id);
 }

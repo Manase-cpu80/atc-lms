@@ -1,15 +1,20 @@
 package tz.ac.atc.lms.course;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import tz.ac.atc.lms.user.Admin;
 import tz.ac.atc.lms.user.Instructor;
 
 /** Manages courses, modules, lessons, and publishing with instructor ownership enforcement. */
 @Service
 public class CourseService {
+    public static final long MAX_PDF_SIZE = 5L * 1024 * 1024;
+
     private final CourseRepository courses;
 
     public CourseService(CourseRepository courses) {
@@ -20,6 +25,38 @@ public class CourseService {
     @Transactional
     public Course createCourse(Instructor instructor, String title, String description) {
         return courses.save(new Course(title, description, instructor));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Course> assignedModules(Instructor instructor) {
+        if (instructor == null)
+            throw new AccessDeniedException("An instructor account is required");
+        return courses.findAllByInstructorOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc(
+                instructor);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Course> allModules() {
+        List<Course> assigned =
+                courses.findAllByOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc();
+        assigned.forEach(course -> course.getInstructor().getName());
+        return assigned;
+    }
+
+    @Transactional
+    public void assignModule(Admin actor, long courseId, Instructor instructor) {
+        Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
+        course.assignTo(actor, instructor);
+    }
+
+    @Transactional(readOnly = true)
+    public Course requireOwnedCourse(long courseId, Instructor actor) {
+        Course course =
+                requireOwnedCourse(
+                        courses.findById(courseId).orElseThrow(CourseService::courseNotFound),
+                        actor);
+        course.getModules().forEach(section -> section.getLessons().size());
+        return course;
     }
 
     /** Creates a curriculum course once for its programme, level, semester, and name. */
@@ -59,13 +96,32 @@ public class CourseService {
         return module;
     }
 
+    @Transactional
+    public CourseModule renameModule(Long courseId, Long moduleId, Instructor actor, String title) {
+        Course course = requireOwnedCourse(courseId, actor);
+        CourseModule module = findModule(course, moduleId);
+        module.rename(requireText(title, "Section title"));
+        return module;
+    }
+
+    @Transactional
+    public void deleteModule(Long courseId, Long moduleId, Instructor actor) {
+        Course course = requireOwnedCourse(courseId, actor);
+        CourseModule module = findModule(course, moduleId);
+        course.removeModule(module);
+        courses.flush();
+    }
+
     /** Appends a reading lesson (with empty video URL) to a module in an owned course. */
     @Transactional
     public Lesson addReadingLesson(
             Long courseId, Long moduleId, Instructor actor, String lessonTitle, String content) {
         Course course = requireOwnedCourse(courseId, actor);
         CourseModule module = findModule(course, moduleId);
-        Lesson lesson = module.addReadingLesson(lessonTitle, content);
+        Lesson lesson =
+                module.addReadingLesson(
+                        requireText(lessonTitle, "Lesson title"),
+                        requireText(content, "Lesson text"));
         courses.flush();
         return lesson;
     }
@@ -76,9 +132,83 @@ public class CourseService {
             Long courseId, Long moduleId, Instructor actor, String lessonTitle, String videoUrl) {
         Course course = requireOwnedCourse(courseId, actor);
         CourseModule module = findModule(course, moduleId);
-        Lesson lesson = module.addVideoLesson(lessonTitle, videoUrl);
+        Lesson lesson =
+                module.addVideoLesson(
+                        requireText(lessonTitle, "Lesson title"), requireYoutubeUrl(videoUrl));
         courses.flush();
         return lesson;
+    }
+
+    @Transactional
+    public Lesson addPdfLesson(
+            Long courseId, Long moduleId, Instructor actor, String title, MultipartFile file) {
+        Course course = requireOwnedCourse(courseId, actor);
+        CourseModule module = findModule(course, moduleId);
+        PdfUpload upload = requirePdf(file);
+        Lesson lesson =
+                module.addPdfLesson(
+                        requireText(title, "Lesson title"), upload.name(), upload.data());
+        courses.flush();
+        return lesson;
+    }
+
+    @Transactional
+    public Lesson editLesson(
+            Long courseId,
+            Long moduleId,
+            Long lessonId,
+            Instructor actor,
+            LessonType type,
+            String title,
+            String content,
+            String videoUrl,
+            MultipartFile file) {
+        Course course = requireOwnedCourse(courseId, actor);
+        CourseModule module = findModule(course, moduleId);
+        Lesson lesson = findLesson(module, lessonId);
+        String body = null;
+        String video = null;
+        String fileName = null;
+        byte[] pdf = null;
+        switch (type) {
+            case READING -> body = requireText(content, "Lesson text");
+            case VIDEO -> video = requireYoutubeUrl(videoUrl);
+            case PDF_NOTE -> {
+                if (file != null && !file.isEmpty()) {
+                    PdfUpload upload = requirePdf(file);
+                    fileName = upload.name();
+                    pdf = upload.data();
+                } else if (lesson.getType() != LessonType.PDF_NOTE || lesson.getPdfData() == null) {
+                    throw new IllegalArgumentException("Select a PDF note");
+                }
+            }
+        }
+        lesson.edit(type, requireText(title, "Lesson title"), body, video, fileName, pdf);
+        return lesson;
+    }
+
+    @Transactional
+    public void deleteLesson(Long courseId, Long moduleId, Long lessonId, Instructor actor) {
+        Course course = requireOwnedCourse(courseId, actor);
+        CourseModule module = findModule(course, moduleId);
+        module.removeLesson(findLesson(module, lessonId));
+        courses.flush();
+    }
+
+    @Transactional
+    public void setLessonPublished(
+            Long courseId, Long moduleId, Long lessonId, Instructor actor, boolean published) {
+        Course course = requireOwnedCourse(courseId, actor);
+        Lesson lesson = findLesson(findModule(course, moduleId), lessonId);
+        if (published) lesson.publish();
+        else lesson.unpublish();
+    }
+
+    @Transactional
+    public void setModulePublished(Long courseId, Instructor actor, boolean published) {
+        Course course = requireOwnedCourse(courseId, actor);
+        if (published) course.publish();
+        else course.unpublish();
     }
 
     /** Publishes an existing course owned by the actor. */
@@ -86,6 +216,13 @@ public class CourseService {
     public Course publishCourse(Long courseId, Instructor actor) {
         Course course = requireOwnedCourse(courseId, actor);
         course.publish();
+        return courses.save(course);
+    }
+
+    @Transactional
+    public Course unpublishCourse(Long courseId, Instructor actor) {
+        Course course = requireOwnedCourse(courseId, actor);
+        course.unpublish();
         return courses.save(course);
     }
 
@@ -100,12 +237,11 @@ public class CourseService {
     }
 
     private Course requireOwnedCourse(Long courseId, Instructor actor) {
-        Course course =
-                courses.findById(courseId)
-                        .orElseThrow(
-                                () ->
-                                        new IllegalArgumentException(
-                                                "Course not found: " + courseId));
+        Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
+        return requireOwnedCourse(course, actor);
+    }
+
+    private static Course requireOwnedCourse(Course course, Instructor actor) {
         if (actor == null
                 || actor.getId() == null
                 || !course.getInstructor().getId().equals(actor.getId())) {
@@ -120,4 +256,91 @@ public class CourseService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Module not found: " + moduleId));
     }
+
+    private static Lesson findLesson(CourseModule module, Long lessonId) {
+        return module.getLessons().stream()
+                .filter(lesson -> lesson.getId().equals(lessonId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Lesson not found: " + lessonId));
+    }
+
+    private static IllegalArgumentException courseNotFound() {
+        return new IllegalArgumentException("Course not found");
+    }
+
+    private static String requireText(String value, String field) {
+        if (value == null || value.isBlank())
+            throw new IllegalArgumentException(field + " is required");
+        String text = value.strip();
+        if ((field.equals("Lesson text") && text.length() > 4000)
+                || ((field.equals("Lesson title") || field.equals("Section title"))
+                        && text.length() > 255))
+            throw new IllegalArgumentException(field + " is too long");
+        return text;
+    }
+
+    private static String requireYoutubeUrl(String value) {
+        try {
+            URI uri = URI.create(requireText(value, "YouTube URL"));
+            String host = uri.getHost();
+            if ("https".equalsIgnoreCase(uri.getScheme())
+                    && host != null
+                    && (host.equalsIgnoreCase("youtube.com")
+                            || host.equalsIgnoreCase("www.youtube.com")
+                            || host.equalsIgnoreCase("m.youtube.com")
+                            || host.equalsIgnoreCase("youtu.be"))
+                    && uri.getRawUserInfo() == null) return uri.toString();
+        } catch (IllegalArgumentException ignored) {
+            throw new IllegalArgumentException("Enter a valid YouTube URL");
+        }
+        throw new IllegalArgumentException("Enter a valid YouTube URL");
+    }
+
+    private static PdfUpload requirePdf(MultipartFile file) {
+        if (file == null || file.isEmpty()) throw new IllegalArgumentException("Select a PDF note");
+        if (file.getSize() > MAX_PDF_SIZE)
+            throw new IllegalArgumentException("PDF notes must be 5 MB or smaller");
+        try {
+            byte[] bytes = file.getBytes();
+            if (bytes.length > MAX_PDF_SIZE)
+                throw new IllegalArgumentException("PDF notes must be 5 MB or smaller");
+            if (!isPdf(bytes))
+                throw new IllegalArgumentException("Uploaded file is not a valid PDF");
+            String original = file.getOriginalFilename();
+            String fileName =
+                    original == null
+                            ? "notes.pdf"
+                            : java.nio.file.Path.of(original).getFileName().toString();
+            if (fileName.length() > 255) fileName = fileName.substring(fileName.length() - 255);
+            return new PdfUpload(fileName, bytes);
+        } catch (java.io.IOException ex) {
+            throw new IllegalArgumentException("Could not read uploaded PDF", ex);
+        }
+    }
+
+    private static boolean isPdf(byte[] file) {
+        if (file.length < 10) return false;
+        int headerLimit = Math.min(file.length - 5, 1024);
+        boolean hasHeader = false;
+        for (int i = 0; i <= headerLimit; i++) {
+            if (file[i] == '%'
+                    && file[i + 1] == 'P'
+                    && file[i + 2] == 'D'
+                    && file[i + 3] == 'F'
+                    && file[i + 4] == '-') {
+                hasHeader = true;
+                break;
+            }
+        }
+        byte[] eof = "%%EOF".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+        int start = Math.max(0, file.length - 1024);
+        for (int i = start; i <= file.length - eof.length; i++) {
+            boolean match = true;
+            for (int j = 0; j < eof.length; j++) match &= file[i + j] == eof[j];
+            if (match) return hasHeader;
+        }
+        return false;
+    }
+
+    private record PdfUpload(String name, byte[] data) {}
 }
