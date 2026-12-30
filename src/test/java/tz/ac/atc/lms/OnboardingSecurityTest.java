@@ -20,6 +20,7 @@ import tz.ac.atc.lms.user.*;
 class OnboardingSecurityTest {
     @Autowired MockMvc mvc;
     @Autowired UserService users;
+    @Autowired OnboardingCatalogue catalogue;
     @Autowired UserRepository repository;
     @Autowired PasswordEncoder encoder;
 
@@ -42,11 +43,108 @@ class OnboardingSecurityTest {
     }
 
     @Test
+    void studentOnboardingRejectsUnknownCatalogueValuesAndAwardLevelMismatch() {
+        String invalidCombination = "invalid-combination@atc.ac.tz";
+        users.registerStudent(
+                new RegistrationForm("Invalid Combination", invalidCombination, "secret-pass"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        users.completeOnboarding(
+                                invalidCombination, studentForm("REG-X", "Automotive", "8")));
+
+        String invalidProgramme = "invalid-programme@atc.ac.tz";
+        users.registerStudent(
+                new RegistrationForm("Invalid Programme", invalidProgramme, "secret-pass"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        users.completeOnboarding(
+                                invalidProgramme,
+                                studentForm("REG-Y", "Cyber Security and Digital Forensics", "6")));
+
+        String invalidLevel = "invalid-level@atc.ac.tz";
+        users.registerStudent(new RegistrationForm("Invalid Level", invalidLevel, "secret-pass"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        users.completeOnboarding(
+                                invalidLevel, studentForm("REG-Z", "Automotive", "9")));
+    }
+
+    @Test
+    void lecturerOnboardingRejectsUnknownDepartmentAndTitle() {
+        String email = "invalid-lecturer-catalogue@atc.ac.tz";
+        users.registerStudent(new RegistrationForm("Invalid Lecturer", email, "secret-pass"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        users.completeOnboarding(
+                                email,
+                                new OnboardingForm(
+                                        "LECTURER",
+                                        "Engineering",
+                                        "0712345678",
+                                        "",
+                                        "",
+                                        "",
+                                        "STF-X",
+                                        "Dean")));
+
+        String invalidTitle = "invalid-lecturer-title@atc.ac.tz";
+        users.registerStudent(new RegistrationForm("Invalid Title", invalidTitle, "secret-pass"));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        users.completeOnboarding(
+                                invalidTitle,
+                                new OnboardingForm(
+                                        "LECTURER",
+                                        "Mechanical Engineering",
+                                        "0712345678",
+                                        "",
+                                        "",
+                                        "",
+                                        "STF-Y",
+                                        "Dean")));
+    }
+
+    @Test
+    void studyYearIsDerivedFromNtaLevel() {
+        assertEquals(1, catalogue.yearOfStudy("4"));
+        assertEquals(1, catalogue.yearOfStudy("7-1"));
+        assertEquals(2, catalogue.yearOfStudy("5"));
+        assertEquals(2, catalogue.yearOfStudy("7-2"));
+        assertEquals(3, catalogue.yearOfStudy("6"));
+        assertEquals(3, catalogue.yearOfStudy("8"));
+    }
+
+    @Test
+    void duplicateProgrammeNamesRemainDistinctByAwardAndDeriveYear() {
+        String email = "bachelor-civil@atc.ac.tz";
+        users.registerStudent(new RegistrationForm("Bachelor Civil", email, "secret-pass"));
+        users.completeOnboarding(
+                email,
+                new OnboardingForm(
+                        "STUDENT",
+                        "Civil Engineering",
+                        "0712345678",
+                        "REG-B-CIVIL",
+                        "B|Civil",
+                        "7-2",
+                        "",
+                        ""));
+        Student student = (Student) repository.findByEmail(email).orElseThrow();
+        assertEquals("7-2", student.getNtaLevel());
+        assertEquals(2, student.getYearOfStudy());
+    }
+
+    @Test
     void adminRoleCannotBeSelectedDuringOnboarding() {
         String email = "no-admin-onboarding@atc.ac.tz";
         users.registerStudent(new RegistrationForm("No Admin", email, "secret-pass"));
         OnboardingForm attempt =
-                new OnboardingForm("ADMIN", "IT", "0712345678", "", "", null, null, "", "");
+                new OnboardingForm("ADMIN", "IT", "0712345678", "", "", "", "", "");
         assertThrows(
                 IllegalArgumentException.class, () -> users.completeOnboarding(email, attempt));
         assertInstanceOf(PendingUser.class, repository.findByEmail(email).orElseThrow());
@@ -60,14 +158,13 @@ class OnboardingSecurityTest {
                 email,
                 new OnboardingForm(
                         "LECTURER",
-                        "Engineering",
+                        "Mechanical Engineering",
                         "0712345678",
                         "",
                         "",
-                        null,
-                        null,
+                        "",
                         "STF-001",
-                        "Lecturer"));
+                        "Senior Lecturer"));
         Instructor instructor = (Instructor) repository.findByEmail(email).orElseThrow();
         assertFalse(instructor.isApproved());
         mvc.perform(get("/instructor").with(user(email).roles("PENDING")))
@@ -126,12 +223,11 @@ class OnboardingSecurityTest {
                                 .session((org.springframework.mock.web.MockHttpSession) session)
                                 .with(csrf())
                                 .param("role", "STUDENT")
-                                .param("department", "Engineering")
+                                .param("department", "Automotive Engineering")
                                 .param("phone", "0712345678")
                                 .param("registrationNumber", "REG-RETURN")
-                                .param("programme", "Diploma")
-                                .param("ntaLevel", "6")
-                                .param("yearOfStudy", "2"))
+                                .param("programme", "D|Automotive")
+                                .param("ntaLevel", "6"))
                 .andExpect(redirectedUrl("/login?onboardingComplete"));
         mvc.perform(
                         post("/login")
@@ -148,12 +244,23 @@ class OnboardingSecurityTest {
     }
 
     private static OnboardingForm studentForm(String number) {
+        return studentForm(number, "Automotive", "6");
+    }
+
+    private static OnboardingForm studentForm(String number, String programme, String level) {
         return new OnboardingForm(
-                "STUDENT", "Engineering", "0712345678", number, "Diploma", 6, 2, "", "");
+                "STUDENT",
+                "Automotive Engineering",
+                "0712345678",
+                number,
+                "D|" + programme,
+                level,
+                "",
+                "");
     }
 
     private static OnboardingForm lecturerForm(String number) {
         return new OnboardingForm(
-                "LECTURER", "Engineering", "0712345678", "", "", null, null, number, "Lecturer");
+                "LECTURER", "Mechanical Engineering", "0712345678", "", "", "", number, "Lecturer");
     }
 }

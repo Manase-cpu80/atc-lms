@@ -25,37 +25,61 @@
       <p class="muted">Choose how you’ll use ATC Learning.</p>
       <form th:action="@{/onboarding}" th:object="${form}" method="post">
         <div class="notice" th:if="${#fields.hasErrors('*')}" th:each="e : ${#fields.errors('*')}" th:text="${e}"></div>
-        <label for="role">I am a</label>
-        <select id="role" th:field="*{role}" required>
-          <option value="">Choose one</option>
-          <option value="STUDENT">Student</option>
-          <option value="LECTURER">Lecturer</option>
-        </select>
-        <label for="department">Department</label>
-        <input id="department" th:field="*{department}" required>
-        <label for="phone">Phone</label>
-        <input id="phone" th:field="*{phone}" type="tel" required>
-        <div id="student-fields">
-          <label for="registrationNumber">Registration number</label>
-          <input id="registrationNumber" th:field="*{registrationNumber}">
-          <label for="programme">Programme</label>
-          <input id="programme" th:field="*{programme}">
-          <div class="two-fields">
-            <div>
-              <label for="ntaLevel">NTA level</label>
-              <input id="ntaLevel" th:field="*{ntaLevel}" type="number" min="1" max="8">
+        <div class="onboarding-fields">
+          <div class="onboarding-field">
+            <label for="role">I am a</label>
+            <select id="role" th:field="*{role}" required>
+              <option value="">Choose one</option>
+              <option value="STUDENT">Student</option>
+              <option value="LECTURER">Lecturer</option>
+            </select>
+          </div>
+          <div class="onboarding-field">
+            <label for="department">Department</label>
+            <select id="department" th:field="*{department}" required>
+              <option value="">Choose a department</option>
+              <option th:each="department : ${departmentNames}" th:value="${department}" th:text="${department}"></option>
+            </select>
+          </div>
+          <div class="onboarding-field">
+            <label for="phone">Phone</label>
+            <input id="phone" th:field="*{phone}" type="tel" required>
+          </div>
+          <div id="student-fields" class="onboarding-fieldset">
+            <div class="onboarding-field">
+              <label for="registrationNumber">Registration number</label>
+              <input id="registrationNumber" th:field="*{registrationNumber}">
             </div>
-            <div>
-              <label for="yearOfStudy">Year of study</label>
-              <input id="yearOfStudy" th:field="*{yearOfStudy}" type="number" min="1" max="8">
+            <div class="onboarding-field">
+              <label for="programme">Programme</label>
+              <select id="programme" th:field="*{programme}">
+                <option value="">Choose a programme</option>
+                <optgroup th:each="department : ${departments}" th:label="${department.key}" th:attr="data-department=${department.key}">
+                  <option th:each="programme : ${department.value}" th:value="${programme.award + '|' + programme.name}" th:text="${programme.award + ' - ' + programme.name}" th:attr="data-award=${programme.award}"></option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="onboarding-field">
+              <label for="ntaLevel">NTA level</label>
+              <select id="ntaLevel" th:field="*{ntaLevel}">
+                <option value="">Choose a level</option>
+                <option th:each="level : ${ntaLevels}" th:value="${level.value}" th:text="${level.value}" th:attr="data-award=${level.award}"></option>
+              </select>
             </div>
           </div>
-        </div>
-        <div id="lecturer-fields">
-          <label for="staffNumber">Staff number</label>
-          <input id="staffNumber" th:field="*{staffNumber}">
-          <label for="title">Title</label>
-          <input id="title" th:field="*{title}">
+          <div id="lecturer-fields" class="onboarding-fieldset">
+            <div class="onboarding-field">
+              <label for="staffNumber">Staff number</label>
+              <input id="staffNumber" th:field="*{staffNumber}">
+            </div>
+            <div class="onboarding-field">
+              <label for="title">Title</label>
+              <select id="title" th:field="*{title}">
+                <option value="">Choose a title</option>
+                <option th:each="title : ${lecturerTitles}" th:value="${title}" th:text="${title}"></option>
+              </select>
+            </div>
+          </div>
         </div>
         <button type="submit">Finish setup</button>
       </form>
@@ -64,14 +88,37 @@
   <script th:src="@{/js/wave-background.js}" defer></script>
   <script>
     const role = document.getElementById("role");
+    const department = document.getElementById("department");
+    const programme = document.getElementById("programme");
+    const ntaLevel = document.getElementById("ntaLevel");
+    function showProgrammes() {
+      document.querySelectorAll("#programme optgroup").forEach(group => {
+        group.hidden = group.dataset.department !== department.value;
+      });
+      if (programme.selectedOptions[0]?.parentElement?.dataset.department !== department.value) {
+        programme.value = "";
+      }
+      showLevels();
+    }
+    function showLevels() {
+      const selected = programme.selectedOptions[0];
+      const award = selected ? selected.dataset.award : "";
+      document.querySelectorAll("#ntaLevel option[data-award]").forEach(option => {
+        option.hidden = option.dataset.award !== award;
+      });
+      if (ntaLevel.selectedOptions[0]?.dataset.award !== award) ntaLevel.value = "";
+    }
     function showFields() {
       const student = role.value === "STUDENT";
       document.getElementById("student-fields").hidden = !student;
       document.getElementById("lecturer-fields").hidden = role.value !== "LECTURER";
-      document.querySelectorAll("#student-fields input").forEach(x => x.required = student);
-      document.querySelectorAll("#lecturer-fields input").forEach(x => x.required = role.value === "LECTURER");
+      document.querySelectorAll("#student-fields input, #student-fields select").forEach(x => x.required = student);
+      document.querySelectorAll("#lecturer-fields input, #lecturer-fields select").forEach(x => x.required = role.value === "LECTURER");
     }
+    department.addEventListener("change", showProgrammes);
+    programme.addEventListener("change", showLevels);
     role.addEventListener("change", showFields);
+    showProgrammes();
     showFields();
   </script>
 </body>

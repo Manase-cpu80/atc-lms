@@ -15,9 +15,11 @@ import tz.ac.atc.lms.user.*;
 @Controller
 public class WebController {
     private final UserService users;
+    private final OnboardingCatalogue catalogue;
 
-    public WebController(UserService users) {
+    public WebController(UserService users, OnboardingCatalogue catalogue) {
         this.users = users;
+        this.catalogue = catalogue;
     }
 
     @GetMapping("/login")
@@ -43,7 +45,8 @@ public class WebController {
     String onboardingPage(Principal principal, Model model) {
         User user = users.findByEmail(principal.getName());
         if (user instanceof PendingUser) {
-            model.addAttribute("form", new OnboardingForm("", "", "", "", "", null, null, "", ""));
+            model.addAttribute("form", new OnboardingForm("", "", "", "", "", "", "", ""));
+            addOnboardingCatalogue(model);
             return "onboarding";
         }
         return user instanceof Instructor instructor && !instructor.isApproved()
@@ -65,7 +68,10 @@ public class WebController {
         } catch (IllegalArgumentException ex) {
             result.reject("onboarding", ex.getMessage());
         }
-        if (result.hasErrors()) return "onboarding";
+        if (result.hasErrors()) {
+            addOnboardingCatalogue(model);
+            return "onboarding";
+        }
         new SecurityContextLogoutHandler().logout(request, response, authentication);
         return "redirect:/login?onboardingComplete";
     }
@@ -109,5 +115,12 @@ public class WebController {
     String dashboard(Principal principal, Model model) {
         model.addAttribute("user", users.findByEmail(principal.getName()));
         return "dashboard";
+    }
+
+    private void addOnboardingCatalogue(Model model) {
+        model.addAttribute("departments", catalogue.departments());
+        model.addAttribute("departmentNames", catalogue.departmentNames());
+        model.addAttribute("lecturerTitles", catalogue.lecturerTitles());
+        model.addAttribute("ntaLevels", catalogue.ntaLevels());
     }
 }

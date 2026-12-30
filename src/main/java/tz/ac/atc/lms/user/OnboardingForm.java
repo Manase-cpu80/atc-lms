@@ -8,7 +8,6 @@ public record OnboardingForm(
         @NotBlank @Size(max = 40) String phone,
         @Size(max = 40) String registrationNumber,
         @Size(max = 100) String programme,
-        @Min(1) @Max(8) Integer ntaLevel,
-        @Min(1) @Max(8) Integer yearOfStudy,
+        @NotBlank String ntaLevel,
         @Size(max = 40) String staffNumber,
         @Size(max = 80) String title) {}
