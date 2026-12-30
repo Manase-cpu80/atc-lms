@@ -217,7 +217,19 @@ class OnboardingSecurityTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("lecturers"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(approvedEmail)))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString(rejectedEmail)));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(rejectedEmail)))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/modules")))
+                .andExpect(
+                        content()
+                                .string(
+                                        org.hamcrest.Matchers.not(
+                                                org.hamcrest.Matchers.containsString(
+                                                        "Assign modules (soon)"))));
+        mvc.perform(get("/admin").with(user(adminEmail).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/users")))
+                .andExpect(
+                        content().string(org.hamcrest.Matchers.containsString("/admin/modules")));
         mvc.perform(
                         post("/admin/users/" + approved.getId() + "/approve")
                                 .with(user(adminEmail).roles("ADMIN"))
