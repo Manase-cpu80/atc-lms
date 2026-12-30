@@ -2,17 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body><div class="shell">
-<nav class="side"><strong>ATC Learning</strong>
-  <a th:classappend="${user.role() != 'STUDENT'} ? ' active' : ''" th:href="@{${user.dashboardPath()}}">Dashboard</a>
-  <th:block th:each="item : ${user.menu()}">
-    <a th:if="${item == 'My courses' and user.role() == 'STUDENT'}" class="active" th:href="@{/student}">My courses</a>
-    <a th:if="${item == 'My modules' and user.role() == 'INSTRUCTOR'}" th:href="@{/instructor/modules}">My modules</a>
-    <a th:if="${item == 'Users' and user.role() == 'ADMIN'}" th:href="@{/admin/users}">Users <span class="badge bg-primary ms-1" th:if="${pendingUserCount > 0}" th:text="${pendingUserCount}"></span></a>
-    <a th:if="${item == 'Assign modules' and user.role() == 'ADMIN'}" th:href="@{/admin/modules}">Assign modules</a>
-    <span th:unless="${(item == 'My courses' and user.role() == 'STUDENT') or (item == 'My modules' and user.role() == 'INSTRUCTOR') or (item == 'Users' and user.role() == 'ADMIN') or (item == 'Assign modules' and user.role() == 'ADMIN')}" th:text="${item == 'My courses' ? item : item + ' (soon)'}"></span>
-  </th:block>
-  <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form>
-</nav>
+<nav th:replace="~{sidebar :: sidebar(${user}, ${user.role() == 'STUDENT' ? 'My courses' : 'Dashboard'})}"></nav>
 <main class="p-4 flex-fill">
   <h1 th:text="'Welcome, ' + ${user.name}"></h1>
   <section th:if="${user.role() == 'STUDENT'}">

@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My modules | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
 <body><div class="shell">
-<nav class="side"><strong>ATC Learning</strong><a th:href="@{/instructor}">Dashboard</a><a class="active" th:href="@{/instructor/modules}">My modules</a><form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form></nav>
+<nav th:replace="~{sidebar :: sidebar(${user}, 'My modules')}"></nav>
 <main class="p-4 flex-fill">
   <h1>My modules</h1>
   <p class="text-secondary">Manage sections, lessons, and publication for modules assigned to you.</p>

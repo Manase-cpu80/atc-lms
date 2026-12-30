@@ -152,12 +152,15 @@ class StudentCurriculumSecurityTest {
                         get("/student/modules/" + course.getId())
                                 .with(user(student.getEmail()).roles("STUDENT")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("student-module"));
+                .andExpect(view().name("student-module"))
+                .andExpect(content().string(containsString("href=\"/student\"")))
+                .andExpect(content().string(containsString("My courses")));
         mvc.perform(
                         get("/student/modules/" + course.getId() + "/lessons/" + lessonId)
                                 .with(user(student.getEmail()).roles("STUDENT")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("student-lesson"))
+                .andExpect(content().string(containsString("href=\"/student\"")))
                 .andExpect(content().string(containsString("Lesson 1 of 1")))
                 .andExpect(content().string(containsString("Parts of a computer")));
     }
