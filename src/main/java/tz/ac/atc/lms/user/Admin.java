@@ -19,6 +19,6 @@ public class Admin extends User {
 
     @Override
     public List<String> menu() {
-        return List.of("Users", "Courses");
+        return List.of("Users", "Assign modules");
     }
 }

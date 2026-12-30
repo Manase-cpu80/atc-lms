@@ -4,7 +4,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.security.Principal;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
@@ -12,8 +18,10 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import tz.ac.atc.lms.course.Course;
+import tz.ac.atc.lms.course.CourseService;
 import tz.ac.atc.lms.course.Lesson;
 import tz.ac.atc.lms.course.StudentCurriculumService;
+import tz.ac.atc.lms.course.StudentProgressService;
 import tz.ac.atc.lms.user.*;
 
 @Controller
@@ -21,14 +29,20 @@ public class WebController {
     private final UserService users;
     private final OnboardingCatalogue catalogue;
     private final StudentCurriculumService studentCurriculum;
+    private final StudentProgressService studentProgress;
+    private final CourseService courses;
 
     public WebController(
             UserService users,
             OnboardingCatalogue catalogue,
-            StudentCurriculumService studentCurriculum) {
+            StudentCurriculumService studentCurriculum,
+            StudentProgressService studentProgress,
+            CourseService courses) {
         this.users = users;
         this.catalogue = catalogue;
         this.studentCurriculum = studentCurriculum;
+        this.studentProgress = studentProgress;
+        this.courses = courses;
     }
 
     @GetMapping("/login")
@@ -125,10 +139,27 @@ public class WebController {
     String dashboard(Principal principal, Model model) {
         User user = users.findByEmail(principal.getName());
         model.addAttribute("user", user);
-        if (user instanceof Admin)
+        if (user instanceof Admin) {
             model.addAttribute("pendingUserCount", users.pendingLecturers().size());
-        if (user instanceof Student student)
-            model.addAttribute("modulesBySemester", studentCurriculum.modulesFor(student));
+        }
+        if (user instanceof Student student) {
+            Map<Integer, List<StudentCurriculumService.StudentModuleSummary>> modules =
+                    studentCurriculum.modulesFor(student);
+            model.addAttribute("modulesBySemester", modules);
+            Map<Long, Integer> completedCounts = new LinkedHashMap<>();
+            modules.values().stream()
+                    .flatMap(List::stream)
+                    .filter(module -> module.course() != null)
+                    .forEach(
+                            module ->
+                                    completedCounts.put(
+                                            module.course().getId(),
+                                            studentProgress.completedCount(
+                                                    student, module.course())));
+            model.addAttribute("completedCounts", completedCounts);
+        } else if (user instanceof Instructor instructor) {
+            model.addAttribute("assignedModules", courses.assignedModules(instructor));
+        }
         return "dashboard";
     }
 
@@ -142,7 +173,9 @@ public class WebController {
                 "lessons",
                 course.getModules().stream()
                         .flatMap(module -> module.getLessons().stream())
+                        .filter(Lesson::isPublished)
                         .toList());
+        model.addAttribute("completedLessonIds", studentProgress.completedLessonIds(student));
         return "student-module";
     }
 
@@ -158,13 +191,43 @@ public class WebController {
         List<Lesson> lessons =
                 course.getModules().stream()
                         .flatMap(module -> module.getLessons().stream())
+                        .filter(Lesson::isPublished)
                         .toList();
         model.addAttribute("user", student);
         model.addAttribute("course", course);
         model.addAttribute("lesson", lesson);
         model.addAttribute("lessonNumber", lessons.indexOf(lesson) + 1);
         model.addAttribute("lessonCount", lessons.size());
+        model.addAttribute("completedLessonIds", studentProgress.completedLessonIds(student));
         return "student-lesson";
+    }
+
+    @PostMapping("/student/modules/{courseId}/lessons/{lessonId}/complete")
+    String completeLesson(
+            @PathVariable long courseId, @PathVariable long lessonId, Principal principal) {
+        studentProgress.markComplete(requireStudent(principal), courseId, lessonId);
+        return "redirect:/student/modules/" + courseId + "/lessons/" + lessonId;
+    }
+
+    @GetMapping("/student/modules/{courseId}/lessons/{lessonId}/notes")
+    ResponseEntity<byte[]> downloadLessonNotes(
+            @PathVariable long courseId, @PathVariable long lessonId, Principal principal) {
+        Lesson lesson =
+                studentCurriculum.requireStudentLesson(
+                        requireStudent(principal), courseId, lessonId);
+        if (lesson.getType() != tz.ac.atc.lms.course.LessonType.PDF_NOTE
+                || lesson.getPdfData() == null)
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.NOT_FOUND);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename(lesson.getPdfFileName())
+                                .build()
+                                .toString())
+                .body(lesson.getPdfData());
     }
 
     private Student requireStudent(Principal principal) {

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="${course.title} + ' | ATC Learning'">Manage module</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="shell">
+<nav class="side"><strong>ATC Learning</strong><a th:href="@{/instructor}">Dashboard</a><a class="active" th:href="@{/instructor/modules}">My modules</a><form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100">Sign out</button></form></nav>
+<main class="p-4 flex-fill">
+  <a th:href="@{/instructor/modules}">← My modules</a>
+  <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mt-3">
+    <div><h1 th:text="${course.title}"></h1><p class="text-secondary" th:text="${course.programme + ' · NTA ' + course.ntaLevel + ' · Semester ' + course.semester}"></p></div>
+    <form th:if="${course.published}" method="post" th:action="@{/instructor/modules/{id}/unpublish(id=${course.id})}"><button class="btn btn-outline-warning">Unpublish module</button></form>
+    <form th:unless="${course.published}" method="post" th:action="@{/instructor/modules/{id}/publish(id=${course.id})}"><button class="btn btn-success">Publish module</button></form>
+  </div>
+
+  <section class="card card-body mb-4">
+    <h2 class="h3">Add section</h2>
+    <form class="d-flex gap-2" method="post" th:action="@{/instructor/modules/{id}/sections(id=${course.id})}">
+      <input class="form-control" name="title" maxlength="255" required placeholder="Section title">
+      <button class="btn btn-primary" type="submit">Add section</button>
+    </form>
+  </section>
+
+  <section th:each="section : ${course.modules}" class="card card-body mb-4">
+    <div class="d-flex gap-2 align-items-start flex-wrap">
+      <form class="d-flex gap-2 flex-fill" method="post" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/edit(courseId=${course.id},sectionId=${section.id})}">
+        <input class="form-control" name="title" maxlength="255" required th:value="${section.title}">
+        <button class="btn btn-outline-primary" type="submit">Save section</button>
+      </form>
+      <form method="post" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/delete(courseId=${course.id},sectionId=${section.id})}" onsubmit="return confirm('Delete this section and its lessons?')">
+        <button class="btn btn-outline-danger" type="submit">Delete section</button>
+      </form>
+    </div>
+
+    <div th:each="lesson : ${section.lessons}" class="border rounded p-3 mt-3">
+      <form class="lesson-edit" method="post" enctype="multipart/form-data" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/lessons/{lessonId}/edit(courseId=${course.id},sectionId=${section.id},lessonId=${lesson.id})}">
+        <div class="row g-2">
+          <div class="col-md-5"><label class="form-label">Lesson title</label><input class="form-control" name="title" maxlength="255" required th:value="${lesson.title}"></div>
+          <div class="col-md-4"><label class="form-label">Content type</label><select class="form-select lesson-type" name="type" required><option th:each="type : ${lessonTypes}" th:value="${type}" th:text="${type}" th:selected="${type == lesson.type}"></option></select></div>
+          <div class="col-12 lesson-content" data-kind="READING"><label class="form-label">Text</label><textarea class="form-control" name="content" rows="4" maxlength="4000" th:text="${lesson.content}"></textarea></div>
+          <div class="col-md-8 lesson-content" data-kind="VIDEO"><label class="form-label">YouTube URL</label><input class="form-control" name="videoUrl" type="url" th:value="${lesson.videoUrl}"></div>
+          <div class="col-md-8 lesson-content" data-kind="PDF_NOTE"><label class="form-label">PDF notes (optional replacement; maximum 5 MB)</label><input class="form-control" name="file" type="file" accept=".pdf,application/pdf"><span class="text-secondary" th:if="${lesson.pdfFileName}" th:text="'Current file: ' + ${lesson.pdfFileName}"></span></div>
+        </div>
+        <button class="btn btn-outline-primary mt-2" type="submit">Save lesson</button>
+      </form>
+      <div class="d-flex gap-2 mt-2">
+        <form th:if="${lesson.published}" method="post" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/lessons/{lessonId}/unpublish(courseId=${course.id},sectionId=${section.id},lessonId=${lesson.id})}"><button class="btn btn-sm btn-outline-warning">Unpublish</button></form>
+        <form th:unless="${lesson.published}" method="post" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/lessons/{lessonId}/publish(courseId=${course.id},sectionId=${section.id},lessonId=${lesson.id})}"><button class="btn btn-sm btn-success">Publish</button></form>
+        <form method="post" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/lessons/{lessonId}/delete(courseId=${course.id},sectionId=${section.id},lessonId=${lesson.id})}" onsubmit="return confirm('Delete this lesson?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </div>
+    </div>
+
+    <form class="card card-body mt-3" method="post" enctype="multipart/form-data" th:action="@{/instructor/modules/{courseId}/sections/{sectionId}/lessons(courseId=${course.id},sectionId=${section.id})}">
+      <h3 class="h4">Add lesson</h3>
+      <div class="row g-2">
+        <div class="col-md-5"><label class="form-label">Title</label><input class="form-control" name="title" maxlength="255" required></div>
+        <div class="col-md-4"><label class="form-label">Content type</label><select class="form-select lesson-type" name="type" required><option value="READING">Text</option><option value="PDF_NOTE">PDF notes</option><option value="VIDEO">YouTube link</option></select></div>
+        <div class="col-12 lesson-content" data-kind="READING"><label class="form-label">Text</label><textarea class="form-control" name="content" rows="4" maxlength="4000"></textarea></div>
+        <div class="col-md-8 lesson-content" data-kind="PDF_NOTE"><label class="form-label">PDF notes (maximum 5 MB)</label><input class="form-control" name="file" type="file" accept=".pdf,application/pdf"></div>
+        <div class="col-md-8 lesson-content" data-kind="VIDEO"><label class="form-label">YouTube URL</label><input class="form-control" name="videoUrl" type="url"></div>
+      </div>
+      <button class="btn btn-primary mt-2" type="submit">Add draft lesson</button>
+    </form>
+  </section>
+  <p th:if="${course.modules.isEmpty()}" class="text-secondary">Add a section to start building this module.</p>
+</main>
+</div>
+<script>
+  function updateLessonForm(form) {
+    const type = form.querySelector(".lesson-type").value;
+    form.querySelectorAll(".lesson-content").forEach(field => {
+      const active = field.dataset.kind === type;
+      field.hidden = !active;
+      field.querySelectorAll("input,textarea").forEach(control => {
+        control.required = active && (control.type !== "file" || !form.classList.contains("lesson-edit"));
+        if (active && control.name === "content") control.required = true;
+        if (active && control.name === "videoUrl") control.required = true;
+      });
+    });
+  }
+  document.querySelectorAll("form").forEach(form => {
+    const select = form.querySelector(".lesson-type");
+    if (select) {
+      select.addEventListener("change", () => updateLessonForm(form));
+      updateLessonForm(form);
+    }
+  });
+</script>
+</body>
+</html>

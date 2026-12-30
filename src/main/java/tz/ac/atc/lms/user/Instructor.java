@@ -68,6 +68,6 @@ public class Instructor extends User {
 
     @Override
     public List<String> menu() {
-        return List.of("My courses", "Question bank", "Results");
+        return List.of("My modules");
     }
 }

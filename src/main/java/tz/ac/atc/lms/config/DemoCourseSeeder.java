@@ -120,9 +120,15 @@ public class DemoCourseSeeder implements CommandLineRunner {
             String videoTitle,
             String videoUrl) {
         CourseModule module = courseService.addModule(course.getId(), instructor, moduleTitle);
-        courseService.addReadingLesson(
-                course.getId(), module.getId(), instructor, readingTitle, readingContent);
-        courseService.addVideoLesson(
-                course.getId(), module.getId(), instructor, videoTitle, videoUrl);
+        var reading =
+                courseService.addReadingLesson(
+                        course.getId(), module.getId(), instructor, readingTitle, readingContent);
+        var video =
+                courseService.addVideoLesson(
+                        course.getId(), module.getId(), instructor, videoTitle, videoUrl);
+        courseService.setLessonPublished(
+                course.getId(), module.getId(), reading.getId(), instructor, true);
+        courseService.setLessonPublished(
+                course.getId(), module.getId(), video.getId(), instructor, true);
     }
 }
