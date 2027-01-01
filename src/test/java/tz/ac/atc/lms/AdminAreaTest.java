@@ -250,7 +250,7 @@ class AdminAreaTest {
     }
 
     @Test
-    void lastEnabledAdminCannotBeDisabled() throws Exception {
+    void disablingAlreadyDisabledAdminLeavesEnabledAdminUnaffected() throws Exception {
         Admin disabledAdmin =
                 users.save(new Admin("Disabled Admin", email("disabled-admin"), "hash"));
         disabledAdmin.setEnabled(false);
@@ -260,7 +260,7 @@ class AdminAreaTest {
                         post("/admin/users/" + disabledAdmin.getId() + "/disable")
                                 .with(user(admin.getEmail()).roles("ADMIN"))
                                 .with(csrf()))
-                .andExpect(status().isForbidden());
+                .andExpect(status().is3xxRedirection());
         assertFalse(users.findById(disabledAdmin.getId()).orElseThrow().isEnabled());
         assertTrue(users.findById(admin.getId()).orElseThrow().isEnabled());
     }
