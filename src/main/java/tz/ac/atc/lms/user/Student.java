@@ -60,6 +60,11 @@ public class Student extends User {
         return phone;
     }
 
+    public void updateAdminProfile(String registrationNumber, String phone) {
+        this.registrationNumber = registrationNumber;
+        this.phone = phone;
+    }
+
     public Integer getYearOfStudy() {
         return yearOfStudy;
     }

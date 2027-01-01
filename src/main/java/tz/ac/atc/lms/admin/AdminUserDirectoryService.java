@@ -77,15 +77,6 @@ public class AdminUserDirectoryService {
                 user.getId() == currentAdminId);
     }
 
-    @Transactional
-    public void setEnabled(long actorId, long userId, boolean enabled) {
-        if (actorId == userId && !enabled)
-            throw new org.springframework.security.access.AccessDeniedException(
-                    "You cannot disable your own admin account");
-        User user = users.findById(userId).orElseThrow();
-        user.setEnabled(enabled);
-    }
-
     private static Specification<User> specification(String search, String role, String status) {
         return (root, query, builder) -> {
             List<jakarta.persistence.criteria.Predicate> predicates = new ArrayList<>();
