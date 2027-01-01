@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -22,14 +21,23 @@ class IctCourseSeederTest {
     @Autowired UserService userService;
     @Autowired CourseService courseService;
     @Autowired CourseRepository courseRepository;
-    @Autowired CourseIdentityMigration courseIdentityMigration;
     @Autowired JdbcTemplate jdbcTemplate;
 
     @Test
     void seedsUnpublishedCoursesByFullIdentityAndIsIdempotent() {
         jdbcTemplate.execute(
                 "ALTER TABLE courses ADD CONSTRAINT legacy_course_title_unique UNIQUE (title)");
-        courseIdentityMigration.run(new DefaultApplicationArguments(new String[0]));
+        java.sql.Connection connection =
+                org.springframework.jdbc.datasource.DataSourceUtils.getConnection(
+                        jdbcTemplate.getDataSource());
+        org.flywaydb.core.api.migration.Context context =
+                org.mockito.Mockito.mock(org.flywaydb.core.api.migration.Context.class);
+        org.mockito.Mockito.when(context.getConnection()).thenReturn(connection);
+        try {
+            new db.migration.V4__Remove_legacy_course_title_constraint().migrate(context);
+        } catch (Exception exception) {
+            throw new IllegalStateException(exception);
+        }
 
         String email = "ict-seed-" + UUID.randomUUID() + "@atc.ac.tz";
         IctCourseSeeder seeder =

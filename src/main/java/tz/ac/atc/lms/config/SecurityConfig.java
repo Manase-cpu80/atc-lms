@@ -36,6 +36,7 @@ public class SecurityConfig {
                                                 "/login",
                                                 "/register",
                                                 "/password-reset",
+                                                "/privacy",
                                                 "/css/**",
                                                 "/js/**",
                                                 "/images/**",
