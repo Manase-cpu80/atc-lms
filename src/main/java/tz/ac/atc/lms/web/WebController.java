@@ -107,7 +107,7 @@ public class WebController {
                 : "redirect:" + user.dashboardPath();
     }
 
-    @GetMapping({"/admin/users", "/admin/lecturers"})
+    @GetMapping("/admin/lecturers")
     String pendingLecturers(Principal principal, Model model) {
         model.addAttribute("user", users.findByEmail(principal.getName()));
         List<Instructor> lecturers = users.pendingLecturers();
@@ -137,13 +137,10 @@ public class WebController {
         return "redirect:" + user.dashboardPath();
     }
 
-    @GetMapping({"/student", "/instructor", "/admin"})
+    @GetMapping({"/student", "/instructor"})
     String dashboard(Principal principal, Model model) {
         User user = users.findByEmail(principal.getName());
         model.addAttribute("user", user);
-        if (user instanceof Admin) {
-            model.addAttribute("pendingUserCount", users.pendingLecturers().size());
-        }
         if (user instanceof Student student) {
             Map<Integer, List<StudentCurriculumService.StudentModuleSummary>> modules =
                     studentCurriculum.modulesFor(student);

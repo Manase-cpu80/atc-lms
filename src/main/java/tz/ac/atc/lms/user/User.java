@@ -20,6 +20,8 @@ public abstract class User {
     @Column(nullable = false)
     private String passwordHash;
 
+    private Boolean enabled = true;
+
     protected User() {}
 
     protected User(String name, String email, String passwordHash) {
@@ -50,5 +52,13 @@ public abstract class User {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public boolean isEnabled() {
+        return enabled == null || enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 }

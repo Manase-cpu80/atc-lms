@@ -47,8 +47,8 @@ public class Course {
     private Integer credits;
     private Integer prospectusPage;
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "instructor_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "instructor_id")
     private Instructor instructor;
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -112,6 +112,13 @@ public class Course {
         if (instructor == null || !instructor.isApproved())
             throw new IllegalArgumentException("Assign modules only to approved lecturers");
         this.instructor = instructor;
+    }
+
+    public void unassignFrom(Admin actor) {
+        if (actor == null)
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Administrator access is required");
+        this.instructor = null;
     }
 
     public Long getId() {

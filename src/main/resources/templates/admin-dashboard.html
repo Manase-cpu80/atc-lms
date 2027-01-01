@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin dashboard | ATC Learning</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css">
+  <link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body><div class="shell admin-shell">
+  <nav th:replace="~{sidebar :: sidebar(${user}, 'Dashboard')}"></nav>
+  <main class="admin-main">
+    <div class="admin-heading"><div><span class="admin-eyebrow">ADMINISTRATION</span><h1 th:text="'Welcome, ' + ${user.name}"></h1><p class="text-secondary mb-0">A live view of users, modules and learning content.</p></div></div>
+    <section class="admin-stat-grid" aria-label="Platform totals">
+      <article class="card admin-stat"><div class="admin-stat-icon sage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zm13-9a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 3 5v1h-3"/></svg></div><div><div class="text-secondary">Students</div><div class="admin-stat-value" th:text="${dashboard.students}"></div></div></article>
+      <article class="card admin-stat"><div class="admin-stat-icon forest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2zm-7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="text-secondary">Approved lecturers</div><div class="admin-stat-value" th:text="${dashboard.approvedLecturers}"></div></div></article>
+      <article class="card admin-stat"><div class="admin-stat-icon gold"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="text-secondary">Pending lecturers</div><div class="admin-stat-value" th:text="${dashboard.pendingLecturers}"></div></div></article>
+      <article class="card admin-stat"><div class="admin-stat-icon navy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></div><div><div class="text-secondary">Modules</div><div class="admin-stat-value" th:text="${dashboard.modules}"></div></div></article>
+      <article class="card admin-stat"><div class="admin-stat-icon sage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h8"/></svg></div><div><div class="text-secondary">Published lessons</div><div class="admin-stat-value" th:text="${dashboard.publishedLessons}"></div></div></article>
+    </section>
+
+    <section class="card admin-attention mb-4">
+      <div class="card-header"><div><h2 class="card-title">Needs attention</h2><p class="text-secondary mb-0">Items that need an administrator decision.</p></div></div>
+      <div class="card-body admin-attention-grid">
+        <div><div class="admin-inline-stat"><span class="badge bg-yellow-lt" th:text="${dashboard.pendingLecturers} + ' waiting'"></span><a th:href="@{/admin/users(role='INSTRUCTOR',status='PENDING')}">Review lecturer applications</a></div>
+          <div class="admin-pending-list" th:if="${!dashboard.pending.isEmpty()}">
+            <article class="admin-pending-row" th:each="lecturer : ${dashboard.pending}"><div><strong th:text="${lecturer.name}"></strong><span class="text-secondary" th:text="${lecturer.email}"></span></div><div class="d-flex gap-2">
+              <form method="post" th:action="@{/admin/users/{id}/approve(id=${lecturer.id})}"><button class="btn btn-sm btn-success" type="submit">Approve</button></form>
+              <form method="post" th:action="@{/admin/users/{id}/reject(id=${lecturer.id})}" onsubmit="return confirm('Reject and remove this pending lecturer account?')"><button class="btn btn-sm btn-outline-danger" type="submit">Reject</button></form>
+            </div></article>
+          </div><p class="text-secondary mb-0" th:if="${dashboard.pending.isEmpty()}">No lecturer applications are waiting.</p>
+        </div>
+        <a class="admin-unassigned-link" th:href="@{/admin/modules(assignment='UNASSIGNED')}"><span class="admin-unassigned-number" th:text="${dashboard.unassignedModules}"></span><span>modules need a lecturer</span><span class="admin-arrow" aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="admin-quick-actions mb-4" aria-label="Quick actions">
+      <a class="btn btn-primary" th:href="@{/admin/modules(assignment='UNASSIGNED')}">Assign a lecturer</a>
+      <a class="btn btn-outline-primary" th:href="@{/admin/users}">Manage users</a>
+      <a class="btn btn-outline-primary" th:href="@{/admin/modules}">Manage modules</a>
+    </section>
+
+    <section class="admin-chart-grid mb-4" aria-label="Platform charts">
+      <article class="card"><div class="card-header"><h2 class="card-title">Students per programme</h2></div><div class="card-body"><p class="text-secondary" th:if="${dashboard.programmes.isEmpty()}">Programme totals will appear when students complete onboarding.</p><div class="admin-chart-wrap" th:unless="${dashboard.programmes.isEmpty()}"><canvas id="programme-chart" role="img" aria-label="Number of students in each programme"></canvas></div></div></article>
+      <article class="card"><div class="card-header"><h2 class="card-title">Lesson coverage</h2></div><div class="card-body"><div class="admin-coverage-numbers"><span><strong th:text="${dashboard.modulesWithPublishedLessons}"></strong> modules with published lessons</span><span><strong th:text="${dashboard.modulesWithoutPublishedLessons}"></strong> without published lessons</span></div><div class="admin-chart-wrap admin-chart-donut"><canvas id="coverage-chart" role="img" aria-label="Modules with and without published lessons"></canvas></div><p class="text-secondary mb-0" th:if="${dashboard.modules == 0}">There are no modules to chart yet.</p></div></article>
+    </section>
+
+    <section class="admin-activity-grid" aria-label="Recent activity">
+      <article class="card"><div class="card-header"><h2 class="card-title">Newest registrations</h2><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/users}">View users</a></div><div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Name</th><th>Role</th><th>Email</th></tr></thead><tbody><tr th:each="registration : ${dashboard.registrations}"><td th:text="${registration.name}"></td><td><span class="badge bg-blue-lt" th:text="${registration.role}"></span></td><td th:text="${registration.email}"></td></tr><tr th:if="${dashboard.registrations.isEmpty()}"><td colspan="3" class="text-secondary">No registrations yet.</td></tr></tbody></table></div></article>
+      <article class="card"><div class="card-header"><h2 class="card-title">Recently published lessons</h2></div><div class="card-body"><div class="admin-activity-item" th:each="lesson : ${dashboard.recentLessons}"><div><strong th:text="${lesson.title}"></strong><span class="text-secondary" th:text="${lesson.courseTitle + ' · ' + lesson.lecturer}"></span></div><time class="text-secondary" th:text="${lesson.publishedAtLabel} + ' EAT'"></time></div><p class="text-secondary mb-0" th:if="${dashboard.recentLessons.isEmpty()}">No lessons have been published since activity tracking began.</p></div></article>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+/*<![CDATA[*/
+const programmeLabels = /*[[${dashboard.programmes.![programme]}]]*/ [];
+const programmeValues = /*[[${dashboard.programmes.![students]}]]*/ [];
+const modulesWithLessons = /*[[${dashboard.modulesWithPublishedLessons}]]*/ 0;
+const modulesWithoutLessons = /*[[${dashboard.modulesWithoutPublishedLessons}]]*/ 0;
+const totalModules = /*[[${dashboard.modules}]]*/ 0;
+const programmeCanvas = document.getElementById('programme-chart');
+if (programmeCanvas && programmeLabels.length) new Chart(programmeCanvas, {
+  type: 'bar', data: { labels: programmeLabels, datasets: [{ label: 'Students', data: programmeValues, backgroundColor: '#37713A', borderRadius: 5 }] },
+  options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }
+});
+const coverageCanvas = document.getElementById('coverage-chart');
+if (coverageCanvas && totalModules > 0) new Chart(coverageCanvas, {
+  type: 'doughnut', data: { labels: ['With published lessons', 'Without published lessons'], datasets: [{ data: [modulesWithLessons, modulesWithoutLessons], backgroundColor: ['#37713A', '#F4CE45'], borderWidth: 0 }] },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+/*]]>*/
+</script>
+</body></html>

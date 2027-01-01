@@ -215,7 +215,7 @@ class OnboardingSecurityTest {
 
         mvc.perform(get("/admin/users").with(user(adminEmail).roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("lecturers"))
+                .andExpect(view().name("admin-users"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(approvedEmail)))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(rejectedEmail)))
                 .andExpect(

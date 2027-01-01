@@ -89,6 +89,7 @@ public class UserService implements UserDetailsService {
         } else {
             throw new IllegalArgumentException("Choose Student or Lecturer");
         }
+        replacement.setEnabled(user.isEnabled());
         users.delete(user);
         users.flush();
         users.save(replacement);
@@ -101,6 +102,9 @@ public class UserService implements UserDetailsService {
                         .filter(Instructor.class::isInstance)
                         .map(Instructor.class::cast)
                         .orElseThrow();
+        if (instructor.isApproved())
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Only pending lecturer applications can be reviewed");
         if (approve) instructor.approve();
         else users.delete(instructor);
     }
@@ -108,6 +112,11 @@ public class UserService implements UserDetailsService {
     @Transactional(readOnly = true)
     public java.util.List<Instructor> pendingLecturers() {
         return users.findAllByApprovedFalse();
+    }
+
+    @Transactional(readOnly = true)
+    public long pendingLecturerCount() {
+        return users.countPendingLecturers();
     }
 
     @Transactional(readOnly = true)
@@ -195,6 +204,7 @@ public class UserService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPasswordHash())
                 .roles(securityRole)
+                .disabled(!user.isEnabled())
                 .build();
     }
 

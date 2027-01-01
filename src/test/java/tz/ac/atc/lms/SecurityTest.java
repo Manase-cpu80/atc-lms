@@ -169,7 +169,7 @@ class SecurityTest {
     private void assertDashboard(String email, String role, String path) throws Exception {
         mvc.perform(get(path).with(user(email).roles(role)))
                 .andExpect(status().isOk())
-                .andExpect(view().name("dashboard"))
+                .andExpect(view().name(role.equals("ADMIN") ? "admin-dashboard" : "dashboard"))
                 .andExpect(
                         content()
                                 .string(

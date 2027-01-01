@@ -3,6 +3,8 @@ package tz.ac.atc.lms.course;
 import java.net.URI;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,14 +41,51 @@ public class CourseService {
     public List<Course> allModules() {
         List<Course> assigned =
                 courses.findAllByOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc();
-        assigned.forEach(course -> course.getInstructor().getName());
+        assigned.stream()
+                .map(Course::getInstructor)
+                .filter(java.util.Objects::nonNull)
+                .forEach(Instructor::getName);
         return assigned;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Course> searchAdminModules(
+            String search,
+            String programme,
+            Integer ntaLevel,
+            Integer yearOfStudy,
+            Integer semester,
+            String assignment,
+            Pageable pageable) {
+        return courses.searchAdminModules(
+                search, programme, ntaLevel, yearOfStudy, semester, assignment, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> availableProgrammes() {
+        return courses.findDistinctProgrammes();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Integer> availableNtaLevels() {
+        return courses.findDistinctNtaLevels();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Integer> availableSemesters() {
+        return courses.findDistinctSemesters();
     }
 
     @Transactional
     public void assignModule(Admin actor, long courseId, Instructor instructor) {
         Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
         course.assignTo(actor, instructor);
+    }
+
+    @Transactional
+    public void unassignModule(Admin actor, long courseId) {
+        Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
+        course.unassignFrom(actor);
     }
 
     @Transactional(readOnly = true)

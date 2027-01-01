@@ -30,21 +30,39 @@ public class AdminModuleController {
 
     @GetMapping
     String assignments(
-            @RequestParam(required = false) String course,
+            @RequestParam(required = false) String search,
+            @RequestParam(name = "programme", required = false) String programme,
+            @RequestParam(name = "course", required = false) String legacyCourse,
+            @RequestParam(required = false) Integer ntaLevel,
             @RequestParam(required = false) Integer yearOfStudy,
             @RequestParam(required = false) Integer semester,
+            @RequestParam(required = false) String assignment,
+            @RequestParam(defaultValue = "0") int page,
             Principal principal,
             Model model) {
         model.addAttribute("user", requireAdmin(principal));
-        model.addAttribute("modules", moduleFilters.filter(course, yearOfStudy, semester));
+        String selectedProgramme = programme == null ? legacyCourse : programme;
+        var modules =
+                moduleFilters.page(
+                        search,
+                        selectedProgramme,
+                        ntaLevel,
+                        yearOfStudy,
+                        semester,
+                        assignment,
+                        page,
+                        20);
+        model.addAttribute("modulesPage", modules);
         model.addAttribute("lecturers", users.approvedLecturers());
-        model.addAttribute("pendingUserCount", users.pendingLecturers().size());
+        model.addAttribute("pendingUserCount", users.pendingLecturerCount());
         model.addAttribute("availableCourses", moduleFilters.availableCourses());
-        model.addAttribute("studyYears", java.util.List.of(1, 2, 3));
-        model.addAttribute("semesters", java.util.List.of(1, 2, 3, 4));
-        model.addAttribute("selectedCourse", course);
-        model.addAttribute("selectedYearOfStudy", yearOfStudy);
+        model.addAttribute("ntaLevels", moduleFilters.availableNtaLevels());
+        model.addAttribute("semesters", moduleFilters.availableSemesters());
+        model.addAttribute("selectedCourse", selectedProgramme);
+        model.addAttribute("selectedNtaLevel", ntaLevel);
+        model.addAttribute("selectedAssignment", assignment);
         model.addAttribute("selectedSemester", semester);
+        model.addAttribute("search", search == null ? "" : search);
         return "admin-module-assignments";
     }
 
@@ -53,6 +71,12 @@ public class AdminModuleController {
         Admin admin = requireAdmin(principal);
         courses.assignModule(admin, courseId, users.approvedLecturer(lecturerId));
         return "redirect:/admin/modules";
+    }
+
+    @PostMapping("/{courseId}/unassign")
+    String unassign(@PathVariable long courseId, Principal principal) {
+        courses.unassignModule(requireAdmin(principal), courseId);
+        return "redirect:/admin/modules?assignment=UNASSIGNED";
     }
 
     private Admin requireAdmin(Principal principal) {

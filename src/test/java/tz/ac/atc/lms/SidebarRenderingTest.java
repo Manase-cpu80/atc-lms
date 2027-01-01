@@ -134,11 +134,11 @@ class SidebarRenderingTest {
                         new PageVariant("/admin", "Dashboard"),
                         new PageVariant("/admin/users", "Users"),
                         new PageVariant("/admin/lecturers", "Users"),
-                        new PageVariant("/admin/modules", "Assign modules")),
+                        new PageVariant("/admin/modules", "Modules")),
                 List.of(
                         new MenuItem("/admin", "Dashboard", true),
                         new MenuItem("/admin/users", "Users", false),
-                        new MenuItem("/admin/modules", "Assign modules", false)),
+                        new MenuItem("/admin/modules", "Modules", false)),
                 List.of("/student", "/instructor"));
     }
 
@@ -200,7 +200,7 @@ class SidebarRenderingTest {
             boolean active = classes.find() && classes.group(1).contains("active");
             String label =
                     anchors.group(2)
-                            .replaceAll("(?s)<span\\b[^>]*>.*?</span>", " ")
+                            .replaceAll("(?s).*?class=\"side-label\">([^<]*).*", "$1")
                             .replaceAll("<[^>]+>", " ")
                             .replaceAll("\\s+", " ")
                             .trim();
