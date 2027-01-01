@@ -135,7 +135,7 @@ public class AdminAccountService {
     public void setEnabled(long actorId, long userId, boolean enabled) {
         requireAdmin(actorId);
         User target = users.findById(userId).orElseThrow();
-        if (target instanceof Admin && !enabled) {
+        if (target instanceof Admin && !enabled && target.isEnabled()) {
             if (actorId == userId)
                 throw new AccessDeniedException("You cannot disable your own admin account");
             if (users.countEnabledAdmins() <= 1)
