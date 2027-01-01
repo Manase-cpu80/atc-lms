@@ -25,6 +25,15 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findByProgrammeAndNtaLevelAndSemesterInOrderBySemesterAscTitleAsc(
             String programme, Integer ntaLevel, List<Integer> semesters);
 
+    @Query(
+            "select c from Course c where c.programme = :programme and c.ntaLevel = :ntaLevel "
+                    + "and c.semester in :semesters and (c.archived = false or c.archived is null) "
+                    + "order by c.semester, c.title")
+    List<Course> findActiveCurriculumCourses(
+            @Param("programme") String programme,
+            @Param("ntaLevel") Integer ntaLevel,
+            @Param("semesters") List<Integer> semesters);
+
     long countByInstructorIsNull();
 
     @Query(
@@ -40,12 +49,12 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Integer> findDistinctSemesters();
 
     @Query(
-            "select count(c) from Course c where exists (select l.id from Lesson l "
+            "select count(c) from Course c where (c.archived = false or c.archived is null) and exists (select l.id from Lesson l "
                     + "where l.module.course = c and (l.published = true or l.published is null))")
     long countWithPublishedLessons();
 
     @Query(
-            "select count(c) from Course c where not exists (select l.id from Lesson l "
+            "select count(c) from Course c where (c.archived = false or c.archived is null) and not exists (select l.id from Lesson l "
                     + "where l.module.course = c and (l.published = true or l.published is null))")
     long countWithoutPublishedLessons();
 

@@ -42,7 +42,7 @@ public class StudentCurriculumService {
         }
         Map<Integer, List<StudentModuleSummary>> grouped = new LinkedHashMap<>();
         Map<String, Course> seededModules = new java.util.HashMap<>();
-        courses.findByProgrammeAndNtaLevelAndSemesterInOrderBySemesterAscTitleAsc(
+        courses.findActiveCurriculumCourses(
                         curriculum.programme(), curriculum.ntaLevel(), curriculum.semesters())
                 .forEach(
                         course ->
@@ -76,6 +76,7 @@ public class StudentCurriculumService {
         Course course =
                 courses.findById(courseId)
                         .orElseThrow(() -> new IllegalArgumentException("Module not found"));
+        if (course.isArchived()) throw new AccessDeniedException("This module has been archived");
         if (!java.util.Objects.equals(course.getProgramme(), curriculum.programme())
                 || !java.util.Objects.equals(course.getNtaLevel(), curriculum.ntaLevel())
                 || !curriculum.semesters().contains(course.getSemester())) {

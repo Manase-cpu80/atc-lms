@@ -5,18 +5,24 @@ import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tz.ac.atc.lms.admin.AcademicCatalogueService;
 
 @Service
 public class UserService implements UserDetailsService {
     private final UserRepository users;
     private final PasswordEncoder encoder;
     private final OnboardingCatalogue catalogue;
+    private final AcademicCatalogueService academicCatalogue;
 
     public UserService(
-            UserRepository users, PasswordEncoder encoder, OnboardingCatalogue catalogue) {
+            UserRepository users,
+            PasswordEncoder encoder,
+            OnboardingCatalogue catalogue,
+            AcademicCatalogueService academicCatalogue) {
         this.users = users;
         this.encoder = encoder;
         this.catalogue = catalogue;
+        this.academicCatalogue = academicCatalogue;
     }
 
     /** Public registration creates an account without granting an application role. */
@@ -44,7 +50,7 @@ public class UserService implements UserDetailsService {
                     || form.ntaLevel().isBlank())
                 throw new IllegalArgumentException("Complete all student fields");
             OnboardingCatalogue.Programme programme =
-                    catalogue.findProgramme(form.department(), form.programme());
+                    academicCatalogue.findActiveProgramme(form.department(), form.programme());
             if (programme == null)
                 throw new IllegalArgumentException("Choose a programme in the selected department");
             if (!catalogue.containsNtaLevel(programme.award(), form.ntaLevel()))
@@ -69,7 +75,7 @@ public class UserService implements UserDetailsService {
                     || form.title() == null
                     || form.title().isBlank())
                 throw new IllegalArgumentException("Complete all lecturer fields");
-            if (!catalogue.containsDepartment(form.department()))
+            if (!academicCatalogue.hasActiveDepartment(form.department()))
                 throw new IllegalArgumentException("Choose a valid department");
             if (!catalogue.containsTitle(form.title()))
                 throw new IllegalArgumentException("Choose a valid lecturer title");

@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import tz.ac.atc.lms.admin.AcademicCatalogueService;
 import tz.ac.atc.lms.course.AdminModuleFilterService;
 import tz.ac.atc.lms.course.CourseService;
 import tz.ac.atc.lms.user.Admin;
@@ -20,12 +22,17 @@ public class AdminModuleController {
     private final CourseService courses;
     private final AdminModuleFilterService moduleFilters;
     private final UserService users;
+    private final AcademicCatalogueService academicCatalogue;
 
     public AdminModuleController(
-            CourseService courses, AdminModuleFilterService moduleFilters, UserService users) {
+            CourseService courses,
+            AdminModuleFilterService moduleFilters,
+            UserService users,
+            AcademicCatalogueService academicCatalogue) {
         this.courses = courses;
         this.moduleFilters = moduleFilters;
         this.users = users;
+        this.academicCatalogue = academicCatalogue;
     }
 
     @GetMapping
@@ -56,7 +63,8 @@ public class AdminModuleController {
         model.addAttribute("lecturers", users.approvedLecturers());
         model.addAttribute("pendingUserCount", users.pendingLecturerCount());
         model.addAttribute("availableCourses", moduleFilters.availableCourses());
-        model.addAttribute("ntaLevels", moduleFilters.availableNtaLevels());
+        model.addAttribute("academicYears", moduleFilters.availableAcademicYears());
+        model.addAttribute("ntaLevels", java.util.List.of(4, 5, 6, 7, 8));
         model.addAttribute("semesters", moduleFilters.availableSemesters());
         model.addAttribute("selectedCourse", selectedProgramme);
         model.addAttribute("selectedNtaLevel", ntaLevel);
@@ -64,6 +72,112 @@ public class AdminModuleController {
         model.addAttribute("selectedSemester", semester);
         model.addAttribute("search", search == null ? "" : search);
         return "admin-module-assignments";
+    }
+
+    @GetMapping("/{courseId}")
+    String editModule(@PathVariable long courseId, Principal principal, Model model) {
+        Admin admin = requireAdmin(principal);
+        model.addAttribute("user", admin);
+        model.addAttribute("pendingUserCount", users.pendingLecturerCount());
+        model.addAttribute("module", courses.adminCourse(admin, courseId));
+        model.addAttribute("programmes", moduleFilters.availableCourses());
+        model.addAttribute("levels", java.util.List.of(4, 5, 6, 7, 8));
+        model.addAttribute("academicYears", moduleFilters.availableAcademicYears());
+        return "admin-module-edit";
+    }
+
+    @PostMapping
+    String createModule(
+            @RequestParam String title,
+            @RequestParam String description,
+            @RequestParam String programme,
+            @RequestParam Integer ntaLevel,
+            @RequestParam Integer semester,
+            @RequestParam(required = false) String academicYear,
+            @RequestParam(required = false) String moduleCode,
+            @RequestParam(required = false) Integer credits,
+            @RequestParam(required = false) Integer prospectusPage,
+            Principal principal,
+            RedirectAttributes redirect) {
+        Admin admin = requireAdmin(principal);
+        try {
+            validateModuleCatalogue(programme, semester, academicYear);
+            courses.createCurriculumModule(
+                    admin,
+                    title,
+                    description,
+                    programme,
+                    ntaLevel,
+                    semester,
+                    academicYear,
+                    moduleCode,
+                    credits,
+                    prospectusPage);
+            redirect.addFlashAttribute("adminNotice", "Module created.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("adminError", exception.getMessage());
+        }
+        return "redirect:/admin/modules";
+    }
+
+    @PostMapping("/{courseId}/edit")
+    String saveModule(
+            @PathVariable long courseId,
+            @RequestParam String title,
+            @RequestParam String description,
+            @RequestParam String programme,
+            @RequestParam Integer ntaLevel,
+            @RequestParam Integer semester,
+            @RequestParam(required = false) String academicYear,
+            @RequestParam(required = false) String moduleCode,
+            @RequestParam(required = false) Integer credits,
+            @RequestParam(required = false) Integer prospectusPage,
+            Principal principal,
+            RedirectAttributes redirect) {
+        Admin admin = requireAdmin(principal);
+        try {
+            validateModuleCatalogue(programme, semester, academicYear);
+            courses.updateCurriculumModule(
+                    admin,
+                    courseId,
+                    title,
+                    description,
+                    programme,
+                    ntaLevel,
+                    semester,
+                    academicYear,
+                    moduleCode,
+                    credits,
+                    prospectusPage);
+            redirect.addFlashAttribute("adminNotice", "Module details saved.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("adminError", exception.getMessage());
+        }
+        return "redirect:/admin/modules/" + courseId;
+    }
+
+    @PostMapping("/{courseId}/archive")
+    String archiveModule(@PathVariable long courseId, Principal principal) {
+        courses.setCourseArchived(requireAdmin(principal), courseId, true);
+        return "redirect:/admin/modules";
+    }
+
+    @PostMapping("/{courseId}/restore")
+    String restoreModule(@PathVariable long courseId, Principal principal) {
+        courses.setCourseArchived(requireAdmin(principal), courseId, false);
+        return "redirect:/admin/modules";
+    }
+
+    private void validateModuleCatalogue(String programme, int semester, String academicYear) {
+        if (!academicCatalogue.hasActiveProgramme(programme))
+            throw new IllegalArgumentException("Choose an active programme");
+        if (academicYear != null && !academicYear.isBlank()) {
+            if (!academicCatalogue.hasActiveAcademicYear(academicYear))
+                throw new IllegalArgumentException("Choose an active academic year");
+            if (!academicCatalogue.hasActiveSemester(academicYear, semester))
+                throw new IllegalArgumentException(
+                        "Choose a semester available in this academic year");
+        }
     }
 
     @PostMapping("/{courseId}/assign")
