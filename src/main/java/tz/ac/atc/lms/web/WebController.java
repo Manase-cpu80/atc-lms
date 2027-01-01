@@ -17,6 +17,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import tz.ac.atc.lms.admin.AcademicCatalogueService;
 import tz.ac.atc.lms.course.Course;
 import tz.ac.atc.lms.course.CourseService;
 import tz.ac.atc.lms.course.Lesson;
@@ -28,6 +29,7 @@ import tz.ac.atc.lms.user.*;
 public class WebController {
     private final UserService users;
     private final OnboardingCatalogue catalogue;
+    private final AcademicCatalogueService academicCatalogue;
     private final StudentCurriculumService studentCurriculum;
     private final StudentProgressService studentProgress;
     private final CourseService courses;
@@ -35,11 +37,13 @@ public class WebController {
     public WebController(
             UserService users,
             OnboardingCatalogue catalogue,
+            AcademicCatalogueService academicCatalogue,
             StudentCurriculumService studentCurriculum,
             StudentProgressService studentProgress,
             CourseService courses) {
         this.users = users;
         this.catalogue = catalogue;
+        this.academicCatalogue = academicCatalogue;
         this.studentCurriculum = studentCurriculum;
         this.studentProgress = studentProgress;
         this.courses = courses;
@@ -238,8 +242,8 @@ public class WebController {
     }
 
     private void addOnboardingCatalogue(Model model) {
-        model.addAttribute("departments", catalogue.departments());
-        model.addAttribute("departmentNames", catalogue.departmentNames());
+        model.addAttribute("departments", academicCatalogue.activeDepartments());
+        model.addAttribute("departmentNames", academicCatalogue.activeDepartmentNames());
         model.addAttribute("lecturerTitles", catalogue.lecturerTitles());
         model.addAttribute("ntaLevels", catalogue.ntaLevels());
     }

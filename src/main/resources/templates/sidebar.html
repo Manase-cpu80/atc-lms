@@ -10,6 +10,7 @@
     <th:block th:if="${user.role() == 'ADMIN'}">
       <a th:href="@{/admin/users}" th:classappend="${activeItem == 'Users'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1zm13-9a3 3 0 1 0-1-5.8M18 14a5 5 0 0 1 3 5v1h-3"/></svg><span class="side-label">Users</span><span class="badge bg-primary ms-1" th:if="${pendingUserCount != null and pendingUserCount > 0}" th:text="${pendingUserCount}"></span></a>
       <a th:href="@{/admin/modules}" th:classappend="${activeItem == 'Modules'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg><span class="side-label">Modules</span></a>
+      <a th:href="@{/admin/academic}" th:classappend="${activeItem == 'Academic'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 9h10M7 13h7M7 17h4"/></svg><span class="side-label">Academic setup</span></a>
     </th:block>
   </div>
   <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100"><span class="side-label">Sign out</span></button></form>

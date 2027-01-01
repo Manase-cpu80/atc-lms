@@ -134,11 +134,13 @@ class SidebarRenderingTest {
                         new PageVariant("/admin", "Dashboard"),
                         new PageVariant("/admin/users", "Users"),
                         new PageVariant("/admin/lecturers", "Users"),
-                        new PageVariant("/admin/modules", "Modules")),
+                        new PageVariant("/admin/modules", "Modules"),
+                        new PageVariant("/admin/academic", "Academic setup")),
                 List.of(
                         new MenuItem("/admin", "Dashboard", true),
                         new MenuItem("/admin/users", "Users", false),
-                        new MenuItem("/admin/modules", "Modules", false)),
+                        new MenuItem("/admin/modules", "Modules", false),
+                        new MenuItem("/admin/academic", "Academic setup", false)),
                 List.of("/student", "/instructor"));
     }
 

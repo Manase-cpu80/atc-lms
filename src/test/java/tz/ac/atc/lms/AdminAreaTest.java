@@ -2,6 +2,7 @@ package tz.ac.atc.lms;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -25,6 +26,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import tz.ac.atc.lms.admin.AcademicCatalogueService;
+import tz.ac.atc.lms.admin.AcademicReference;
+import tz.ac.atc.lms.admin.AcademicReferenceKind;
+import tz.ac.atc.lms.admin.AcademicReferenceRepository;
 import tz.ac.atc.lms.admin.AdminAccountService;
 import tz.ac.atc.lms.admin.PasswordResetTokenRepository;
 import tz.ac.atc.lms.config.CourseAssignmentSchemaUpdater;
@@ -50,6 +55,8 @@ class AdminAreaTest {
     @Autowired CourseAssignmentSchemaUpdater schemaUpdater;
     @Autowired UserService userService;
     @Autowired AdminAccountService adminAccounts;
+    @Autowired AcademicCatalogueService academicCatalogue;
+    @Autowired AcademicReferenceRepository academicReferences;
     @Autowired PasswordResetTokenRepository resetTokens;
     @Autowired PasswordEncoder passwordEncoder;
 
@@ -380,6 +387,109 @@ class AdminAreaTest {
     }
 
     @Test
+    void adminCanManageAndArchiveAcademicReferencesWithoutDeletingHistory() throws Exception {
+        mvc.perform(get("/admin/academic").with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin-academic"))
+                .andExpect(content().string(containsString("Academic management")))
+                .andExpect(
+                        content()
+                                .string(
+                                        containsString(
+                                                "Information and Communication Technology")));
+
+        mvc.perform(
+                        post("/admin/academic")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf())
+                                .param("kind", "ACADEMIC_YEAR")
+                                .param("name", "2026/2027"))
+                .andExpect(redirectedUrl("/admin/academic?kind=ACADEMIC_YEAR"));
+        mvc.perform(
+                        post("/admin/academic")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf())
+                                .param("kind", "SEMESTER")
+                                .param("name", "Semester 1")
+                                .param("parentName", "2026/2027")
+                                .param("award", "1"))
+                .andExpect(redirectedUrl("/admin/academic?kind=SEMESTER"));
+
+        AcademicReference year =
+                academicReferences
+                        .findByKindAndNameAndParentNameAndAward(
+                                AcademicReferenceKind.ACADEMIC_YEAR, "2026/2027", null, null)
+                        .orElseThrow();
+        AcademicReference semester =
+                academicReferences
+                        .findAllByKindAndParentNameOrderByNameAsc(
+                                AcademicReferenceKind.SEMESTER, "2026/2027")
+                        .getFirst();
+        long before = academicReferences.count();
+        mvc.perform(
+                        post("/admin/academic/" + year.getId() + "/archive")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(redirectedUrl("/admin/academic"));
+        assertTrue(academicReferences.findById(year.getId()).orElseThrow().isArchived());
+        assertTrue(academicReferences.findById(semester.getId()).orElseThrow().isArchived());
+        assertEquals(before, academicReferences.count());
+    }
+
+    @Test
+    void adminCanCreateEditArchiveAndRestoreModulesWithoutDeletingContent() throws Exception {
+        mvc.perform(
+                        post("/admin/modules")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf())
+                                .param("title", "Admin managed module")
+                                .param("description", "Curriculum module description")
+                                .param("programme", "Information Technology")
+                                .param("ntaLevel", "6")
+                                .param("semester", "1")
+                                .param("moduleCode", "ITD-ADMIN-1"))
+                .andExpect(redirectedUrl("/admin/modules"));
+        Course module = courses.findFirstByTitleOrderByIdAsc("Admin managed module").orElseThrow();
+        var section = module.addModule("Existing section");
+        section.addReadingLesson("Existing lesson", "Content must remain");
+        courses.saveAndFlush(module);
+
+        mvc.perform(
+                        get("/admin/modules/" + module.getId())
+                                .with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin-module-edit"));
+        mvc.perform(
+                        post("/admin/modules/" + module.getId() + "/edit")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf())
+                                .param("title", "Admin managed module updated")
+                                .param("description", "Updated curriculum description")
+                                .param("programme", "Information Technology")
+                                .param("ntaLevel", "6")
+                                .param("semester", "1")
+                                .param("moduleCode", "ITD-ADMIN-1"))
+                .andExpect(redirectedUrl("/admin/modules/" + module.getId()));
+        assertEquals(
+                "Admin managed module updated",
+                courses.findById(module.getId()).orElseThrow().getTitle());
+        mvc.perform(
+                        post("/admin/modules/" + module.getId() + "/archive")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(redirectedUrl("/admin/modules"));
+        Course archived = courses.findById(module.getId()).orElseThrow();
+        assertTrue(archived.isArchived());
+        assertTrue(archived.getModules().getFirst().getLessons().size() == 1);
+        mvc.perform(
+                        post("/admin/modules/" + module.getId() + "/restore")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(redirectedUrl("/admin/modules"));
+        assertFalse(courses.findById(module.getId()).orElseThrow().isArchived());
+    }
+
+    @Test
     void moduleFiltersAndAssignmentRemovalUsePersistedModuleData() throws Exception {
         jdbc.execute("alter table courses alter column instructor_id set not null");
         schemaUpdater.run(null);
@@ -466,6 +576,45 @@ class AdminAreaTest {
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/admin/modules").with(user(student.getEmail()).roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/academic").with(user(student.getEmail()).roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/academic")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf())
+                                .param("kind", "DEPARTMENT")
+                                .param("name", "No access"))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/academic/1/update")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf())
+                                .param("name", "No access"))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/academic/1/archive")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/modules")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf())
+                                .param("title", "No access"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/modules/1").with(user(student.getEmail()).roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/modules/1/edit")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf())
+                                .param("title", "No access"))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/modules/1/archive")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf()))
                 .andExpect(status().isForbidden());
         mvc.perform(
                         post("/admin/modules/1/unassign")

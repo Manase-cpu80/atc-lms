@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import tz.ac.atc.lms.admin.AcademicCatalogueService;
 import tz.ac.atc.lms.admin.AdminAccountService;
 import tz.ac.atc.lms.admin.AdminUserDirectoryService;
 import tz.ac.atc.lms.admin.AdminUserEditForm;
@@ -26,16 +27,19 @@ public class AdminUserController {
     private final AdminAccountService accounts;
     private final UserService users;
     private final OnboardingCatalogue catalogue;
+    private final AcademicCatalogueService academicCatalogue;
 
     public AdminUserController(
             AdminUserDirectoryService directory,
             AdminAccountService accounts,
             UserService users,
-            OnboardingCatalogue catalogue) {
+            OnboardingCatalogue catalogue,
+            AcademicCatalogueService academicCatalogue) {
         this.directory = directory;
         this.accounts = accounts;
         this.users = users;
         this.catalogue = catalogue;
+        this.academicCatalogue = academicCatalogue;
     }
 
     @GetMapping
@@ -123,7 +127,7 @@ public class AdminUserController {
     }
 
     private java.util.List<String> usersCatalogueDepartments() {
-        return catalogue.departmentNames();
+        return academicCatalogue.activeDepartmentNames();
     }
 
     private java.util.List<String> usersCatalogueTitles() {
