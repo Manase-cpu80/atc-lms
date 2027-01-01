@@ -147,6 +147,39 @@ public class UserService implements UserDetailsService {
                                                 encoder.encode(rawPassword))));
     }
 
+    /** Creates a marked demo lecturer, refusing to repurpose any existing account. */
+    @Transactional
+    public Instructor ensureDemoInstructor(
+            String name,
+            String email,
+            String rawPassword,
+            String staffNumber,
+            String department,
+            String title) {
+        String normalised = normalise(email);
+        return users.findByEmail(normalised)
+                .map(
+                        existing -> {
+                            if (existing instanceof Instructor instructor
+                                    && instructor.isDemoAccount()) return instructor;
+                            throw new IllegalStateException(
+                                    "Refusing to replace an existing non-demo account");
+                        })
+                .orElseGet(
+                        () ->
+                                users.save(
+                                        new Instructor(
+                                                name.strip(),
+                                                normalised,
+                                                encoder.encode(rawPassword),
+                                                staffNumber,
+                                                department,
+                                                title,
+                                                null,
+                                                true,
+                                                true)));
+    }
+
     public User findByEmail(String email) {
         return users.findByEmail(normalise(email))
                 .orElseThrow(() -> new UsernameNotFoundException("Unknown account"));

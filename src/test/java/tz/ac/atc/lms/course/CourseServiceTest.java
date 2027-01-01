@@ -298,4 +298,51 @@ class CourseServiceTest {
                                 "student.not.inst@atc.ac.tz",
                                 UUID.randomUUID().toString()));
     }
+
+    @Test
+    void importedPdfRequiresCourseOwnerAndRemainsDraft() {
+        Instructor owner =
+                userService.ensureInstructor(
+                        "Import Owner", "import.owner@atc.ac.tz", UUID.randomUUID().toString());
+        Instructor intruder =
+                userService.ensureInstructor(
+                        "Import Intruder",
+                        "import.intruder@atc.ac.tz",
+                        UUID.randomUUID().toString());
+        Course course = courseService.createCourse(owner, "Import Course", "Imported notes test");
+        byte[] pdf = "%PDF-1.7\nnotes\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
+
+        assertThrows(
+                AccessDeniedException.class,
+                () ->
+                        courseService.importDraftPdfNote(
+                                course.getId(), intruder, "Notes", "notes.pdf", pdf));
+        CourseService.ImportedPdf imported =
+                courseService.importDraftPdfNote(course.getId(), owner, "Notes", "notes.pdf", pdf);
+
+        assertTrue(imported.created());
+        assertFalse(imported.lesson().isPublished());
+        assertFalse(
+                courseService
+                        .importDraftPdfNote(course.getId(), owner, "Notes", "notes.pdf", pdf)
+                        .created());
+    }
+
+    @Test
+    void demoLecturerCreationNeverRepurposesExistingAccount() {
+        Instructor existing =
+                userService.ensureInstructor(
+                        "Existing", "existing.demo@atc.ac.tz", UUID.randomUUID().toString());
+
+        assertThrows(
+                IllegalStateException.class,
+                () ->
+                        userService.ensureDemoInstructor(
+                                "Dr. Neema Kileo",
+                                existing.getEmail(),
+                                UUID.randomUUID().toString(),
+                                "DEMO-LECTURER-01",
+                                "Information and Communication Technology",
+                                "Dr."));
+    }
 }
