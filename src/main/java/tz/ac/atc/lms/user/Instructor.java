@@ -13,6 +13,7 @@ public class Instructor extends User {
     private String title;
     private String phone;
     private boolean approved = true;
+    private Boolean demoAccount = false;
 
     protected Instructor() {}
 
@@ -37,6 +38,20 @@ public class Instructor extends User {
         this.approved = approved;
     }
 
+    public Instructor(
+            String name,
+            String email,
+            String passwordHash,
+            String staffNumber,
+            String department,
+            String title,
+            String phone,
+            boolean approved,
+            boolean demoAccount) {
+        this(name, email, passwordHash, staffNumber, department, title, phone, approved);
+        this.demoAccount = demoAccount;
+    }
+
     public boolean isApproved() {
         return approved;
     }
@@ -55,6 +70,10 @@ public class Instructor extends User {
 
     public String getPhone() {
         return phone;
+    }
+
+    public boolean isDemoAccount() {
+        return Boolean.TRUE.equals(demoAccount);
     }
 
     public void approve() {

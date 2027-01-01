@@ -87,6 +87,20 @@ public class CourseService {
         return true;
     }
 
+    @Transactional(readOnly = true)
+    public Optional<Course> findCurriculumCourse(
+            String programme, Integer ntaLevel, Integer semester, String name) {
+        return courses.findByProgrammeAndNtaLevelAndSemesterAndTitle(
+                programme, ntaLevel, semester, name);
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<String> curriculumCourseOwnerEmail(
+            String programme, Integer ntaLevel, Integer semester, String name) {
+        return findCurriculumCourse(programme, ntaLevel, semester, name)
+                .map(course -> course.getInstructor().getEmail());
+    }
+
     /** Appends a module to an existing course owned by the actor. */
     @Transactional
     public CourseModule addModule(Long courseId, Instructor actor, String moduleTitle) {
@@ -150,6 +164,35 @@ public class CourseService {
                         requireText(title, "Lesson title"), upload.name(), upload.data());
         courses.flush();
         return lesson;
+    }
+
+    /** Adds an unpublished imported note to the instructor's course, once by content. */
+    @Transactional
+    public ImportedPdf importDraftPdfNote(
+            Long courseId, Instructor actor, String title, String fileName, byte[] data) {
+        Course course = requireOwnedCourse(courseId, actor);
+        if (data == null || data.length == 0 || data.length > MAX_PDF_SIZE || !isPdf(data))
+            throw new IllegalArgumentException("Imported PDF is invalid or exceeds 5 MB");
+        for (CourseModule existingModule : course.getModules()) {
+            for (Lesson existingLesson : existingModule.getLessons()) {
+                if (existingLesson.getType() == LessonType.PDF_NOTE
+                        && java.util.Arrays.equals(existingLesson.getPdfData(), data)) {
+                    return new ImportedPdf(existingLesson, false);
+                }
+            }
+        }
+        CourseModule notesModule =
+                course.getModules().stream()
+                        .filter(module -> module.getTitle().equals("Imported course notes"))
+                        .findFirst()
+                        .orElseGet(() -> course.addModule("Imported course notes"));
+        Lesson lesson =
+                notesModule.addPdfLesson(
+                        requireText(title, "Lesson title"),
+                        requireText(fileName, "PDF file name"),
+                        data);
+        courses.flush();
+        return new ImportedPdf(lesson, true);
     }
 
     @Transactional
@@ -343,4 +386,6 @@ public class CourseService {
     }
 
     private record PdfUpload(String name, byte[] data) {}
+
+    public record ImportedPdf(Lesson lesson, boolean created) {}
 }
