@@ -30,6 +30,8 @@ psql --host $pgHost --username $pgRole --dbname $restoreDatabase --command 'sele
 
 Compare the counts with the source counts recorded when the backup was taken. A successful restore and matching counts are the rehearsal evidence. This repository change does not connect to or restore any live database.
 
+The `PostgresBackupRestoreTest` test starts a disposable embedded PostgreSQL 14 instance, runs the application Flyway migrations, writes a synthetic row, creates a custom-format dump with `pg_dump`, restores it into a fresh database with `pg_restore`, and checks the restored row. CI installs PostgreSQL 14 client tools before running `mvn verify`. On Windows, set `ATC_PG_BIN` to the PostgreSQL 14 `bin` directory or add that directory to `PATH` to run this test locally. If the client tools are unavailable, the test is skipped locally; CI installs them so it runs there.
+
 ## Migration deployment
 
 The application runs Flyway before Hibernate schema validation. Existing non-empty databases are baselined at version 1; version 2 adds the audit and announcement tables/index if they are missing, version 3 makes lecturer assignment nullable, and version 4 removes only the obsolete single-column unique module-title constraint. New empty databases execute all four versions. Take and retain a backup before deploying a migration, inspect Render’s migration/startup logs, and verify the dashboard and existing course content after deployment. Never use a destructive schema edit to make validation pass.
