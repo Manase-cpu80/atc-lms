@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,7 +31,6 @@ import tz.ac.atc.lms.admin.AcademicReferenceKind;
 import tz.ac.atc.lms.admin.AcademicReferenceRepository;
 import tz.ac.atc.lms.admin.AdminAccountService;
 import tz.ac.atc.lms.admin.PasswordResetTokenRepository;
-import tz.ac.atc.lms.config.CourseAssignmentSchemaUpdater;
 import tz.ac.atc.lms.course.Course;
 import tz.ac.atc.lms.course.CourseRepository;
 import tz.ac.atc.lms.course.LessonRepository;
@@ -51,8 +49,6 @@ class AdminAreaTest {
     @Autowired UserRepository users;
     @Autowired CourseRepository courses;
     @Autowired LessonRepository lessons;
-    @Autowired JdbcTemplate jdbc;
-    @Autowired CourseAssignmentSchemaUpdater schemaUpdater;
     @Autowired UserService userService;
     @Autowired AdminAccountService adminAccounts;
     @Autowired AcademicCatalogueService academicCatalogue;
@@ -491,8 +487,6 @@ class AdminAreaTest {
 
     @Test
     void moduleFiltersAndAssignmentRemovalUsePersistedModuleData() throws Exception {
-        jdbc.execute("alter table courses alter column instructor_id set not null");
-        schemaUpdater.run(null);
         Instructor lecturer =
                 users.save(
                         new Instructor(
