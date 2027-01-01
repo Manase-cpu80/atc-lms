@@ -1,7 +1,9 @@
 package tz.ac.atc.lms.course;
 
 import java.util.List;
-import java.util.Objects;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import tz.ac.atc.lms.user.OnboardingCatalogue;
 
@@ -29,13 +31,44 @@ public class AdminModuleFilterService {
                 .toList();
     }
 
+    public Page<Course> page(
+            String search,
+            String programme,
+            Integer ntaLevel,
+            Integer yearOfStudy,
+            Integer semester,
+            String assignment,
+            int page,
+            int size) {
+        return courses.searchAdminModules(
+                blankToNull(search),
+                blankToNull(programme),
+                ntaLevel,
+                yearOfStudy,
+                semester,
+                "ASSIGNED".equals(assignment) || "UNASSIGNED".equals(assignment)
+                        ? assignment
+                        : null,
+                PageRequest.of(
+                        Math.max(page, 0),
+                        Math.min(Math.max(size, 1), 50),
+                        Sort.by("programme", "ntaLevel", "semester", "title")));
+    }
+
     public List<String> availableCourses() {
-        return courses.allModules().stream()
-                .map(Course::getProgramme)
-                .filter(Objects::nonNull)
-                .distinct()
-                .sorted()
-                .toList();
+        return courses.availableProgrammes();
+    }
+
+    public List<Integer> availableNtaLevels() {
+        return courses.availableNtaLevels();
+    }
+
+    public List<Integer> availableSemesters() {
+        return courses.availableSemesters();
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     private Integer yearOfStudy(Course module) {

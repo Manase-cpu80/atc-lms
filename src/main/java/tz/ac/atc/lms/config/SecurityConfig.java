@@ -8,14 +8,24 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tz.ac.atc.lms.user.UserRepository;
 
 @Configuration
 public class SecurityConfig {
     private static final ConcurrentHashMap<String, Attempt> ATTEMPTS = new ConcurrentHashMap<>();
+
+    private final UserRepository users;
+
+    public SecurityConfig(UserRepository users) {
+        this.users = users;
+    }
 
     @Bean
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -90,6 +100,7 @@ public class SecurityConfig {
                 .logout(l -> l.logoutSuccessUrl("/login?logout"))
                 .addFilterBefore(
                         new LoginThrottleFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new AccountStatusFilter(users), AuthorizationFilter.class)
                 .build();
     }
 
@@ -113,6 +124,34 @@ public class SecurityConfig {
                 }
                 if (attempt != null)
                     ATTEMPTS.remove(key.strip().toLowerCase(java.util.Locale.ROOT));
+            }
+            chain.doFilter(request, response);
+        }
+    }
+
+    private static class AccountStatusFilter
+            extends org.springframework.web.filter.OncePerRequestFilter {
+        private final UserRepository users;
+
+        private AccountStatusFilter(UserRepository users) {
+            this.users = users;
+        }
+
+        @Override
+        protected void doFilterInternal(
+                HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null
+                    && authentication.isAuthenticated()
+                    && users.findByEmail(authentication.getName())
+                            .filter(user -> !user.isEnabled())
+                            .isPresent()) {
+                SecurityContextHolder.clearContext();
+                HttpSession session = request.getSession(false);
+                if (session != null) session.invalidate();
+                response.sendRedirect("/login?disabled");
+                return;
             }
             chain.doFilter(request, response);
         }

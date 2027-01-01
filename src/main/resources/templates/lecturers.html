@@ -18,7 +18,7 @@
     </dl>
     <div class="d-flex gap-2">
       <form th:action="@{'/admin/users/' + ${lecturer.id} + '/approve'}" method="post"><button class="btn btn-success">Approve</button></form>
-      <form th:action="@{'/admin/users/' + ${lecturer.id} + '/reject'}" method="post"><button class="btn btn-danger">Reject</button></form>
+      <form th:action="@{'/admin/users/' + ${lecturer.id} + '/reject'}" method="post" onsubmit="return confirm('Reject and remove this pending lecturer account?')"><button class="btn btn-danger">Reject</button></form>
     </div>
   </article>
 </main>

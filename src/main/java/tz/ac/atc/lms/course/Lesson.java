@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.time.Instant;
 
 @Entity
 @Table(name = "lessons")
@@ -39,6 +40,8 @@ public class Lesson {
     private byte[] pdfData;
 
     private Boolean published;
+
+    private Instant publishedAt;
 
     @Column(nullable = false)
     private int position;
@@ -86,10 +89,12 @@ public class Lesson {
 
     public void publish() {
         this.published = true;
+        this.publishedAt = Instant.now();
     }
 
     public void unpublish() {
         this.published = false;
+        this.publishedAt = null;
     }
 
     public void setPdf(String fileName, byte[] data) {
@@ -131,6 +136,10 @@ public class Lesson {
 
     public boolean isPublished() {
         return published == null || published;
+    }
+
+    public Instant getPublishedAt() {
+        return publishedAt;
     }
 
     public int getPosition() {

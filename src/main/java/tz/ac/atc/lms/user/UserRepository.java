@@ -1,9 +1,13 @@
 package tz.ac.atc.lms.user;
 
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);
@@ -26,4 +30,31 @@ public interface UserRepository extends JpaRepository<User, Long> {
             "select i from Instructor i where i.id = :id and i.approved = true")
     java.util.Optional<Instructor> findApprovedInstructorById(
             @org.springframework.data.repository.query.Param("id") Long id);
+
+    @Query("select count(s) from Student s")
+    long countStudents();
+
+    @Query("select count(i) from Instructor i where i.approved = true")
+    long countApprovedLecturers();
+
+    @Query("select count(i) from Instructor i where i.approved = false")
+    long countPendingLecturers();
+
+    @Query("select count(p) from PendingUser p")
+    long countPendingUsers();
+
+    Page<Instructor> findAllByApprovedFalseOrderByIdDesc(Pageable pageable);
+
+    Page<User> findAllByOrderByIdDesc(Pageable pageable);
+
+    @Query(
+            "select s.programme as programme, count(s) as studentCount from Student s "
+                    + "where s.programme is not null group by s.programme order by s.programme")
+    java.util.List<ProgrammeCount> countStudentsPerProgramme();
+
+    interface ProgrammeCount {
+        String getProgramme();
+
+        long getStudentCount();
+    }
 }

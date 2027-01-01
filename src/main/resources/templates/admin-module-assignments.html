@@ -1,60 +1,38 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assign modules | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
-<body><div class="shell">
-<nav th:replace="~{sidebar :: sidebar(${user}, 'Assign modules')}"></nav>
-<main class="p-4 flex-fill">
-  <h1>Assign modules</h1>
-  <p class="text-secondary">Each module can be managed by its assigned approved lecturer.</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Assign modules | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/admin.css}"></head>
+<body><div class="shell admin-shell">
+<nav th:replace="~{sidebar :: sidebar(${user}, 'Modules')}"></nav>
+<main class="admin-main">
+  <div class="admin-heading"><div><span class="admin-eyebrow">CURRICULUM</span><h1>Manage modules</h1><p class="text-secondary mb-0">Find curriculum modules and manage their lecturer assignments.</p></div></div>
   <div th:if="${lecturers.isEmpty()}" class="alert alert-warning">Approve a lecturer before assigning modules.</div>
-  <section class="card mb-3" aria-labelledby="module-filter-heading">
-    <div class="card-header"><h2 id="module-filter-heading" class="card-title">Filter modules</h2></div>
+  <section class="card mb-4" aria-labelledby="module-filter-heading">
+    <div class="card-header"><h2 id="module-filter-heading" class="card-title">Search and filter</h2></div>
     <form class="card-body" th:action="@{/admin/modules}" method="get">
-      <div class="row g-3 align-items-end">
-        <div class="col-12 col-md-4">
-          <label class="form-label" for="course-filter">Course</label>
-          <select class="form-select" id="course-filter" name="course">
-            <option value="">All courses</option>
-            <option th:each="courseOption : ${availableCourses}" th:value="${courseOption}" th:text="${courseOption}" th:selected="${selectedCourse == courseOption}"></option>
-          </select>
-        </div>
-        <div class="col-6 col-md-3">
-          <label class="form-label" for="year-filter">Year of study</label>
-          <select class="form-select" id="year-filter" name="yearOfStudy">
-            <option value="">All years</option>
-            <option th:each="year : ${studyYears}" th:value="${year}" th:text="'Year ' + ${year}" th:selected="${selectedYearOfStudy == year}"></option>
-          </select>
-        </div>
-        <div class="col-6 col-md-3">
+      <div class="admin-module-filter-grid">
+        <div><label class="form-label" for="module-search">Search</label><input class="form-control" type="search" name="search" id="module-search" placeholder="Module, programme or code" th:value="${search}"></div>
+        <div><label class="form-label" for="course-filter">Programme</label><select class="form-select" id="course-filter" name="programme"><option value="">All programmes</option><option th:each="courseOption : ${availableCourses}" th:value="${courseOption}" th:text="${courseOption}" th:selected="${selectedCourse == courseOption}"></option></select></div>
+        <div><label class="form-label" for="level-filter">NTA level</label><select class="form-select" id="level-filter" name="ntaLevel"><option value="">All levels</option><option th:each="level : ${ntaLevels}" th:value="${level}" th:text="'NTA ' + ${level}" th:selected="${selectedNtaLevel == level}"></option></select></div>
+        <div>
           <label class="form-label" for="semester-filter">Semester</label>
           <select class="form-select" id="semester-filter" name="semester">
             <option value="">All semesters</option>
             <option th:each="semesterOption : ${semesters}" th:value="${semesterOption}" th:text="'Semester ' + ${semesterOption}" th:selected="${selectedSemester == semesterOption}"></option>
           </select>
         </div>
-        <div class="col-12 col-md-2 d-flex gap-2">
-          <button class="btn btn-primary flex-fill" type="submit">Filter</button>
-          <a class="btn btn-outline-secondary" th:href="@{/admin/modules}">Clear</a>
-        </div>
+        <div><label class="form-label" for="assignment-filter">Lecturer assignment</label><select class="form-select" id="assignment-filter" name="assignment"><option value="">All modules</option><option value="ASSIGNED" th:selected="${selectedAssignment == 'ASSIGNED'}">Assigned</option><option value="UNASSIGNED" th:selected="${selectedAssignment == 'UNASSIGNED'}">Unassigned</option></select></div>
+        <div class="admin-filter-buttons"><button class="btn btn-primary" type="submit">Apply filters</button><a class="btn btn-outline-secondary" th:href="@{/admin/modules}">Clear</a></div>
       </div>
     </form>
   </section>
-  <div class="list-group">
-    <div th:each="module : ${modules}" class="list-group-item d-flex justify-content-between align-items-center gap-3 flex-wrap">
-      <div>
-        <strong th:text="${module.title}"></strong>
-        <div class="text-secondary" th:text="${module.programme + ' · NTA ' + module.ntaLevel + ' · Semester ' + module.semester}"></div>
-        <div th:text="'Current lecturer: ' + ${module.instructor.name}"></div>
-      </div>
-      <form class="d-flex gap-2" method="post" th:action="@{/admin/modules/{id}/assign(id=${module.id})}">
-        <select class="form-select" name="lecturerId" required>
-          <option th:each="lecturer : ${lecturers}" th:value="${lecturer.id}" th:text="${lecturer.name + ' · ' + lecturer.email}" th:selected="${lecturer.id == module.instructor.id}"></option>
-        </select>
-        <button class="btn btn-primary" type="submit" th:disabled="${lecturers.isEmpty()}">Assign</button>
-      </form>
-    </div>
-    <div th:if="${modules.isEmpty()}" class="list-group-item text-secondary">No modules match these filters.</div>
-  </div>
+  <section class="card"><div class="card-header"><h2 class="card-title">Curriculum modules</h2><span class="text-secondary" th:text="${modulesPage.totalElements} + ' modules'"></span></div>
+    <div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Module</th><th>Programme</th><th>Level and semester</th><th>Lecturer</th><th class="admin-assignment-head">Assignment</th></tr></thead><tbody>
+      <tr th:each="module : ${modulesPage.content}"><td><strong th:text="${module.title}"></strong><div class="text-secondary small" th:if="${module.moduleCode != null}" th:text="${module.moduleCode}"></div></td><td th:text="${module.programme ?: '—'}"></td><td><span class="badge bg-blue-lt" th:text="'NTA ' + ${module.ntaLevel ?: '—'}"></span><span class="text-secondary ms-2" th:text="'Semester ' + ${module.semester ?: '—'}"></span></td><td><span th:if="${module.instructor != null}" th:text="${module.instructor.name}"></span><span th:if="${module.instructor == null}" class="badge bg-yellow-lt">No lecturer</span></td>
+        <td><div class="admin-assignment-controls"><form class="admin-assign-form" method="post" th:action="@{/admin/modules/{id}/assign(id=${module.id})}"><select class="form-select form-select-sm" name="lecturerId" required aria-label="Choose module lecturer"><option value="" disabled th:selected="${module.instructor == null}">Select lecturer</option><option th:each="lecturer : ${lecturers}" th:value="${lecturer.id}" th:text="${lecturer.name}" th:selected="${module.instructor != null and lecturer.id == module.instructor.id}"></option></select><button class="btn btn-sm btn-primary" type="submit" th:disabled="${lecturers.isEmpty()}">Assign</button></form><form th:if="${module.instructor != null}" method="post" th:action="@{/admin/modules/{id}/unassign(id=${module.id})}" onsubmit="return confirm('Remove the lecturer assignment from this module?')"><button class="btn btn-sm btn-outline-danger" type="submit">Remove</button></form></div></td>
+      </tr><tr th:if="${modulesPage.empty}"><td colspan="5" class="text-center text-secondary py-5">No modules match these filters.</td></tr>
+    </tbody></table></div>
+    <div class="card-footer admin-pagination" th:if="${modulesPage.totalPages > 1}"><span class="text-secondary" th:text="'Page ' + ${modulesPage.number + 1} + ' of ' + ${modulesPage.totalPages}"></span><div class="btn-list"><a class="btn btn-sm btn-outline-primary" th:if="${modulesPage.hasPrevious()}" th:href="@{/admin/modules(page=${modulesPage.number - 1},search=${search},programme=${selectedCourse},ntaLevel=${selectedNtaLevel},semester=${selectedSemester},assignment=${selectedAssignment})}">Previous</a><a class="btn btn-sm btn-outline-primary" th:if="${modulesPage.hasNext()}" th:href="@{/admin/modules(page=${modulesPage.number + 1},search=${search},programme=${selectedCourse},ntaLevel=${selectedNtaLevel},semester=${selectedSemester},assignment=${selectedAssignment})}">Next</a></div></div>
+  </section>
 </main>
 </div></body>
 </html>

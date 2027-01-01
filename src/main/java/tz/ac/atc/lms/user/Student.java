@@ -52,6 +52,14 @@ public class Student extends User {
         return department;
     }
 
+    public String getRegistrationNumber() {
+        return registrationNumber;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
     public Integer getYearOfStudy() {
         return yearOfStudy;
     }
