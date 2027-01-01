@@ -4,7 +4,7 @@
 <body><div class="shell admin-shell">
 <nav th:replace="~{sidebar :: sidebar(${user}, 'Modules')}"></nav>
 <main class="admin-main">
-  <div class="admin-heading"><div><span class="admin-eyebrow">CURRICULUM</span><h1>Manage modules</h1><p class="text-secondary mb-0">Find curriculum modules and manage their lecturer assignments.</p></div></div>
+  <div class="admin-heading"><div><span class="admin-eyebrow">CURRICULUM</span><h1>Manage modules</h1><p class="text-secondary mb-0">Find curriculum modules and manage their lecturer assignments.</p></div><a class="btn btn-primary" th:href="@{/admin/modules/export.csv}">Export CSV</a></div>
   <p class="alert alert-success" role="status" th:if="${adminNotice != null}" th:text="${adminNotice}"></p><p class="alert alert-danger" role="alert" th:if="${adminError != null}" th:text="${adminError}"></p>
   <details class="card mb-4"><summary class="card-header"><span class="card-title">Add a module</span></summary><form class="card-body admin-academic-create" method="post" th:action="@{/admin/modules}">
     <div><label class="form-label" for="new-module-title">Module title</label><input class="form-control" id="new-module-title" name="title" maxlength="255" required></div><div><label class="form-label" for="new-module-description">Description</label><input class="form-control" id="new-module-description" name="description" maxlength="2000" required></div>
