@@ -33,8 +33,11 @@ public class CourseService {
     public List<Course> assignedModules(Instructor instructor) {
         if (instructor == null)
             throw new AccessDeniedException("An instructor account is required");
-        return courses.findAllByInstructorOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc(
-                instructor);
+        return courses
+                .findAllByInstructorOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc(instructor)
+                .stream()
+                .filter(course -> !course.isArchived())
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -49,6 +52,12 @@ public class CourseService {
     }
 
     @Transactional(readOnly = true)
+    public Course adminCourse(Admin actor, long courseId) {
+        requireAdmin(actor);
+        return courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
+    }
+
+    @Transactional(readOnly = true)
     public Page<Course> searchAdminModules(
             String search,
             String programme,
@@ -57,8 +66,19 @@ public class CourseService {
             Integer semester,
             String assignment,
             Pageable pageable) {
-        return courses.searchAdminModules(
-                search, programme, ntaLevel, yearOfStudy, semester, assignment, pageable);
+        Page<Course> results =
+                courses.searchAdminModules(
+                        search, programme, ntaLevel, yearOfStudy, semester, assignment, pageable);
+        results.getContent()
+                .forEach(
+                        course -> {
+                            if (course.getInstructor() != null) course.getInstructor().getName();
+                            course.getModules()
+                                    .forEach(
+                                            section ->
+                                                    section.getLessons().forEach(Lesson::getTitle));
+                        });
+        return results;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +106,80 @@ public class CourseService {
     public void unassignModule(Admin actor, long courseId) {
         Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
         course.unassignFrom(actor);
+    }
+
+    @Transactional
+    public Course createCurriculumModule(
+            Admin actor,
+            String title,
+            String description,
+            String programme,
+            Integer ntaLevel,
+            Integer semester,
+            String academicYear,
+            String moduleCode,
+            Integer credits,
+            Integer prospectusPage) {
+        requireAdmin(actor);
+        validateCurriculum(title, description, programme, ntaLevel, semester, academicYear);
+        Course course =
+                new Course(
+                        title.strip(),
+                        description.strip(),
+                        null,
+                        programme.strip(),
+                        ntaLevel,
+                        semester,
+                        blankToNull(moduleCode),
+                        credits,
+                        prospectusPage);
+        course.updateCurriculum(
+                title.strip(),
+                description.strip(),
+                programme.strip(),
+                ntaLevel,
+                semester,
+                blankToNull(academicYear),
+                blankToNull(moduleCode),
+                credits,
+                prospectusPage);
+        return courses.save(course);
+    }
+
+    @Transactional
+    public void updateCurriculumModule(
+            Admin actor,
+            long courseId,
+            String title,
+            String description,
+            String programme,
+            Integer ntaLevel,
+            Integer semester,
+            String academicYear,
+            String moduleCode,
+            Integer credits,
+            Integer prospectusPage) {
+        requireAdmin(actor);
+        Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
+        validateCurriculum(title, description, programme, ntaLevel, semester, academicYear);
+        course.updateCurriculum(
+                title.strip(),
+                description.strip(),
+                programme.strip(),
+                ntaLevel,
+                semester,
+                blankToNull(academicYear),
+                blankToNull(moduleCode),
+                credits,
+                prospectusPage);
+    }
+
+    @Transactional
+    public void setCourseArchived(Admin actor, long courseId, boolean archived) {
+        requireAdmin(actor);
+        Course course = courses.findById(courseId).orElseThrow(CourseService::courseNotFound);
+        if (archived) course.archive();
+        else course.restore();
     }
 
     @Transactional(readOnly = true)
@@ -324,7 +418,8 @@ public class CourseService {
     }
 
     private static Course requireOwnedCourse(Course course, Instructor actor) {
-        if (actor == null
+        if (course.isArchived()
+                || actor == null
                 || actor.getId() == null
                 || !course.getInstructor().getId().equals(actor.getId())) {
             throw new AccessDeniedException("Only the course owner can modify this course");
@@ -348,6 +443,37 @@ public class CourseService {
 
     private static IllegalArgumentException courseNotFound() {
         return new IllegalArgumentException("Course not found");
+    }
+
+    private static void requireAdmin(Admin actor) {
+        if (actor == null || !actor.isEnabled())
+            throw new AccessDeniedException("Administrator access is required");
+    }
+
+    private static void validateCurriculum(
+            String title,
+            String description,
+            String programme,
+            Integer ntaLevel,
+            Integer semester,
+            String academicYear) {
+        requireText(title, "Module title");
+        requireText(description, "Module description");
+        requireText(programme, "Programme");
+        if (title.strip().length() > 255 || programme.strip().length() > 255)
+            throw new IllegalArgumentException("Module title or programme is too long");
+        if (description.strip().length() > 2000)
+            throw new IllegalArgumentException("Module description is too long");
+        if (ntaLevel == null || ntaLevel < 1 || ntaLevel > 8)
+            throw new IllegalArgumentException("Choose a valid NTA level");
+        if (semester == null || semester < 1 || semester > 4)
+            throw new IllegalArgumentException("Choose a semester from 1 to 4");
+        if (academicYear != null && academicYear.length() > 20)
+            throw new IllegalArgumentException("Academic year is too long");
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.strip();
     }
 
     private static String requireText(String value, String field) {

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import tz.ac.atc.lms.admin.AcademicCatalogueService;
 import tz.ac.atc.lms.user.OnboardingCatalogue;
 
 /** Applies the admin module list's course, study year, and semester filters. */
@@ -12,11 +13,15 @@ import tz.ac.atc.lms.user.OnboardingCatalogue;
 public class AdminModuleFilterService {
     private final CourseService courses;
     private final OnboardingCatalogue onboardingCatalogue;
+    private final AcademicCatalogueService academicCatalogue;
 
     public AdminModuleFilterService(
-            CourseService courses, OnboardingCatalogue onboardingCatalogue) {
+            CourseService courses,
+            OnboardingCatalogue onboardingCatalogue,
+            AcademicCatalogueService academicCatalogue) {
         this.courses = courses;
         this.onboardingCatalogue = onboardingCatalogue;
+        this.academicCatalogue = academicCatalogue;
     }
 
     public List<Course> filter(String course, Integer yearOfStudy, Integer semester) {
@@ -56,7 +61,11 @@ public class AdminModuleFilterService {
     }
 
     public List<String> availableCourses() {
-        return courses.availableProgrammes();
+        return academicCatalogue.activeProgrammeNames();
+    }
+
+    public List<String> availableAcademicYears() {
+        return academicCatalogue.activeAcademicYears();
     }
 
     public List<Integer> availableNtaLevels() {

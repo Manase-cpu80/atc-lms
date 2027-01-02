@@ -30,6 +30,7 @@ class AdminAccountServiceTest {
                         mock(PasswordResetTokenRepository.class),
                         mock(PasswordEncoder.class),
                         mock(OnboardingCatalogue.class),
+                        mock(AcademicCatalogueService.class),
                         Clock.systemUTC());
 
         assertThrows(AccessDeniedException.class, () -> service.setEnabled(1L, 2L, false));

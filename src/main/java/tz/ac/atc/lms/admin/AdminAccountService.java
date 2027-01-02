@@ -28,6 +28,7 @@ public class AdminAccountService {
     private final PasswordResetTokenRepository resetTokens;
     private final PasswordEncoder passwordEncoder;
     private final OnboardingCatalogue catalogue;
+    private final AcademicCatalogueService academicCatalogue;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
@@ -36,8 +37,9 @@ public class AdminAccountService {
             UserRepository users,
             PasswordResetTokenRepository resetTokens,
             PasswordEncoder passwordEncoder,
-            OnboardingCatalogue catalogue) {
-        this(users, resetTokens, passwordEncoder, catalogue, Clock.systemUTC());
+            OnboardingCatalogue catalogue,
+            AcademicCatalogueService academicCatalogue) {
+        this(users, resetTokens, passwordEncoder, catalogue, academicCatalogue, Clock.systemUTC());
     }
 
     AdminAccountService(
@@ -45,11 +47,13 @@ public class AdminAccountService {
             PasswordResetTokenRepository resetTokens,
             PasswordEncoder passwordEncoder,
             OnboardingCatalogue catalogue,
+            AcademicCatalogueService academicCatalogue,
             Clock clock) {
         this.users = users;
         this.resetTokens = resetTokens;
         this.passwordEncoder = passwordEncoder;
         this.catalogue = catalogue;
+        this.academicCatalogue = academicCatalogue;
         this.clock = clock;
     }
 
@@ -76,7 +80,7 @@ public class AdminAccountService {
                     && users.existsInstructorNumberForOtherUser(staffNumber, userId))
                 throw new IllegalArgumentException("Staff number already exists");
             String department = optional(form.department(), 150);
-            if (department != null && !catalogue.containsDepartment(department))
+            if (department != null && !academicCatalogue.hasActiveDepartment(department))
                 throw new IllegalArgumentException("Choose a valid department");
             String title = optional(form.title(), 150);
             if (title != null && !catalogue.containsTitle(title))

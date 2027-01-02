@@ -40,9 +40,15 @@ public class Course {
     @Column(nullable = false)
     private boolean published;
 
+    private Boolean archived = false;
+
     private String programme;
     private Integer ntaLevel;
     private Integer semester;
+
+    @Column(name = "academic_year", length = 20)
+    private String academicYear;
+
     private String moduleCode;
     private Integer credits;
     private Integer prospectusPage;
@@ -105,6 +111,35 @@ public class Course {
         this.published = false;
     }
 
+    public void updateCurriculum(
+            String title,
+            String description,
+            String programme,
+            Integer ntaLevel,
+            Integer semester,
+            String academicYear,
+            String moduleCode,
+            Integer credits,
+            Integer prospectusPage) {
+        this.title = title;
+        this.description = description;
+        this.programme = programme;
+        this.ntaLevel = ntaLevel;
+        this.semester = semester;
+        this.academicYear = academicYear;
+        this.moduleCode = moduleCode;
+        this.credits = credits;
+        this.prospectusPage = prospectusPage;
+    }
+
+    public void archive() {
+        archived = true;
+    }
+
+    public void restore() {
+        archived = false;
+    }
+
     public void assignTo(Admin actor, Instructor instructor) {
         if (actor == null)
             throw new org.springframework.security.access.AccessDeniedException(
@@ -151,6 +186,18 @@ public class Course {
 
     public Integer getSemester() {
         return semester;
+    }
+
+    public String getAcademicYear() {
+        return academicYear;
+    }
+
+    public boolean isArchived() {
+        return Boolean.TRUE.equals(archived);
+    }
+
+    public boolean hasContent() {
+        return modules.stream().anyMatch(module -> !module.getLessons().isEmpty());
     }
 
     public String getModuleCode() {
