@@ -31,7 +31,7 @@ class FlywayMigrationTest {
 
     @Test
     void applicationSchemaIsMigratedAndValidatedByFlyway() {
-        assertEquals("10", flyway.info().current().getVersion().getVersion());
+        assertEquals("11", flyway.info().current().getVersion().getVersion());
         assertTrue(
                 jdbc.queryForObject("select count(*) from academic_references", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from admin_audit_events", Long.class) >= 0);
@@ -39,10 +39,13 @@ class FlywayMigrationTest {
         assertTrue(jdbc.queryForObject("select count(*) from quizzes", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from quiz_questions", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from quiz_attempts", Long.class) >= 0);
+        assertTrue(
+                jdbc.queryForObject("select count(*) from quiz_result_status_history", Long.class)
+                        >= 0);
     }
 
     @Test
-    void preFlywayDatabaseIsRepairedByV9AndKeepsExistingRows() {
+    void preFlywayDatabaseIsRepairedByLaterMigrationsAndKeepsExistingRows() {
         JdbcDataSource source = new JdbcDataSource();
         String url =
                 "jdbc:h2:mem:baseline-" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1";
@@ -70,7 +73,7 @@ class FlywayMigrationTest {
                         .load();
         repairedMigration.migrate();
 
-        assertEquals("10", repairedMigration.info().current().getVersion().getVersion());
+        assertEquals("11", repairedMigration.info().current().getVersion().getVersion());
         assertDoesNotThrow(() -> validateHibernateSchema(source));
         assertEquals(2L, existing.queryForObject("select count(*) from users", Long.class));
         assertEquals(

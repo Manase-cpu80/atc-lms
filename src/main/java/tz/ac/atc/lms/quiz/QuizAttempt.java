@@ -43,6 +43,10 @@ public class QuizAttempt {
     @Column(name = "maximum_score", nullable = false, precision = 10, scale = 2)
     private BigDecimal maximumScore;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "result_status", nullable = false, length = 20)
+    private QuizResultStatus resultStatus = QuizResultStatus.PENDING;
+
     @OneToMany(mappedBy = "attempt", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<QuizAnswer> answers = new ArrayList<>();
 
@@ -101,6 +105,14 @@ public class QuizAttempt {
 
     public BigDecimal getMaximumScore() {
         return maximumScore;
+    }
+
+    public QuizResultStatus getResultStatus() {
+        return resultStatus;
+    }
+
+    public void changeResultStatus(QuizResultStatus status) {
+        resultStatus = status;
     }
 
     public boolean isSubmitted() {

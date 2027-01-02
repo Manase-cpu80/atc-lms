@@ -300,6 +300,7 @@ public class QuizService {
         requireStudent(student);
         return attempts.findAllByStudentIdOrderByStartedAtDesc(student.getId()).stream()
                 .filter(QuizAttempt::isSubmitted)
+                .filter(attempt -> attempt.getResultStatus() == QuizResultStatus.PUBLISHED)
                 .map(QuizService::resultRow)
                 .toList();
     }
@@ -403,6 +404,7 @@ public class QuizService {
                 attempt.getAttemptNumber(),
                 attempt.getScore(),
                 attempt.getMaximumScore(),
+                attempt.getResultStatus(),
                 EAST_AFRICA_TIME.format(attempt.getSubmittedAt()));
     }
 
@@ -439,6 +441,7 @@ public class QuizService {
             int attemptNumber,
             BigDecimal score,
             BigDecimal maximumScore,
+            QuizResultStatus status,
             String submittedAt) {}
 
     public record OptionView(Long id, String text) {}
