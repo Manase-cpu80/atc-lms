@@ -35,6 +35,7 @@ public class SecurityConfig {
                                 a.requestMatchers(
                                                 "/login",
                                                 "/register",
+                                                "/password-reset",
                                                 "/css/**",
                                                 "/js/**",
                                                 "/images/**",

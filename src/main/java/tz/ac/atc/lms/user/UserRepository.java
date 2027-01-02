@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
     Optional<User> findByEmail(String email);
@@ -42,6 +43,17 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     @Query("select count(p) from PendingUser p")
     long countPendingUsers();
+
+    @Query("select count(a) from Admin a where a.enabled = true or a.enabled is null")
+    long countEnabledAdmins();
+
+    @Query(
+            "select count(s) > 0 from Student s where s.registrationNumber = :number and s.id <> :id")
+    boolean existsStudentNumberForOtherUser(@Param("number") String number, @Param("id") Long id);
+
+    @Query("select count(i) > 0 from Instructor i where i.staffNumber = :number and i.id <> :id")
+    boolean existsInstructorNumberForOtherUser(
+            @Param("number") String number, @Param("id") Long id);
 
     Page<Instructor> findAllByApprovedFalseOrderByIdDesc(Pageable pageable);
 

@@ -61,4 +61,12 @@ public abstract class User {
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
+
+    public void updateName(String name) {
+        this.name = name;
+    }
+
+    public void replacePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
 }

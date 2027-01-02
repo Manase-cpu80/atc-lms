@@ -9,8 +9,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import tz.ac.atc.lms.admin.AdminAccountService;
 import tz.ac.atc.lms.admin.AdminUserDirectoryService;
+import tz.ac.atc.lms.admin.AdminUserEditForm;
 import tz.ac.atc.lms.user.Admin;
+import tz.ac.atc.lms.user.OnboardingCatalogue;
 import tz.ac.atc.lms.user.User;
 import tz.ac.atc.lms.user.UserService;
 
@@ -18,11 +23,19 @@ import tz.ac.atc.lms.user.UserService;
 @RequestMapping("/admin/users")
 public class AdminUserController {
     private final AdminUserDirectoryService directory;
+    private final AdminAccountService accounts;
     private final UserService users;
+    private final OnboardingCatalogue catalogue;
 
-    public AdminUserController(AdminUserDirectoryService directory, UserService users) {
+    public AdminUserController(
+            AdminUserDirectoryService directory,
+            AdminAccountService accounts,
+            UserService users,
+            OnboardingCatalogue catalogue) {
         this.directory = directory;
+        this.accounts = accounts;
         this.users = users;
+        this.catalogue = catalogue;
     }
 
     @GetMapping
@@ -51,21 +64,70 @@ public class AdminUserController {
         model.addAttribute("user", admin);
         model.addAttribute("pendingUserCount", users.pendingLecturerCount());
         model.addAttribute("account", directory.details(id, admin.getId()));
+        model.addAttribute("departments", usersCatalogueDepartments());
+        model.addAttribute("titles", usersCatalogueTitles());
         return "admin-user-details";
+    }
+
+    @PostMapping("/{id}/edit")
+    String edit(
+            @PathVariable long id,
+            @org.springframework.web.bind.annotation.ModelAttribute AdminUserEditForm form,
+            Principal principal,
+            RedirectAttributes redirect) {
+        Admin admin = requireAdmin(principal);
+        try {
+            accounts.updateProfile(admin.getId(), id, form);
+            redirect.addFlashAttribute("adminNotice", "User details were saved.");
+        } catch (IllegalArgumentException exception) {
+            redirect.addFlashAttribute("adminError", exception.getMessage());
+        }
+        return "redirect:/admin/users/" + id;
+    }
+
+    @PostMapping("/{id}/password-reset")
+    String issuePasswordReset(@PathVariable long id, Principal principal, Model model) {
+        Admin admin = requireAdmin(principal);
+        var issued = accounts.issueResetLink(admin.getId(), id);
+        model.addAttribute("user", admin);
+        model.addAttribute("pendingUserCount", users.pendingLecturerCount());
+        model.addAttribute("account", directory.details(id, admin.getId()));
+        model.addAttribute(
+                "resetUrl",
+                ServletUriComponentsBuilder.fromCurrentContextPath()
+                        .path("/password-reset")
+                        .queryParam("token", issued.token())
+                        .build()
+                        .toUriString());
+        model.addAttribute("expiresAt", issued.expiresAt());
+        model.addAttribute(
+                "expiresAtLabel",
+                java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm")
+                        .withZone(java.time.ZoneId.of("Africa/Dar_es_Salaam"))
+                        .format(issued.expiresAt()));
+        return "admin-reset-link";
     }
 
     @PostMapping("/{id}/disable")
     String disable(@PathVariable long id, Principal principal) {
         Admin admin = requireAdmin(principal);
-        directory.setEnabled(admin.getId(), id, false);
+        accounts.setEnabled(admin.getId(), id, false);
         return "redirect:/admin/users/" + id;
     }
 
     @PostMapping("/{id}/enable")
     String enable(@PathVariable long id, Principal principal) {
         Admin admin = requireAdmin(principal);
-        directory.setEnabled(admin.getId(), id, true);
+        accounts.setEnabled(admin.getId(), id, true);
         return "redirect:/admin/users/" + id;
+    }
+
+    private java.util.List<String> usersCatalogueDepartments() {
+        return catalogue.departmentNames();
+    }
+
+    private java.util.List<String> usersCatalogueTitles() {
+        return catalogue.lecturerTitles();
     }
 
     private Admin requireAdmin(Principal principal) {

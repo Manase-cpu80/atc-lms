@@ -72,6 +72,14 @@ public class Instructor extends User {
         return phone;
     }
 
+    public void updateAdminProfile(
+            String staffNumber, String department, String title, String phone) {
+        this.staffNumber = staffNumber;
+        this.department = department;
+        this.title = title;
+        this.phone = phone;
+    }
+
     public boolean isDemoAccount() {
         return Boolean.TRUE.equals(demoAccount);
     }

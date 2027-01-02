@@ -3,6 +3,7 @@ package tz.ac.atc.lms;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -20,9 +21,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import tz.ac.atc.lms.admin.AdminAccountService;
+import tz.ac.atc.lms.admin.PasswordResetTokenRepository;
 import tz.ac.atc.lms.config.CourseAssignmentSchemaUpdater;
 import tz.ac.atc.lms.course.Course;
 import tz.ac.atc.lms.course.CourseRepository;
@@ -45,6 +49,9 @@ class AdminAreaTest {
     @Autowired JdbcTemplate jdbc;
     @Autowired CourseAssignmentSchemaUpdater schemaUpdater;
     @Autowired UserService userService;
+    @Autowired AdminAccountService adminAccounts;
+    @Autowired PasswordResetTokenRepository resetTokens;
+    @Autowired PasswordEncoder passwordEncoder;
 
     private Admin admin;
 
@@ -236,6 +243,143 @@ class AdminAreaTest {
     }
 
     @Test
+    void disablingAlreadyDisabledAdminLeavesEnabledAdminUnaffected() throws Exception {
+        Admin disabledAdmin =
+                users.save(new Admin("Disabled Admin", email("disabled-admin"), "hash"));
+        disabledAdmin.setEnabled(false);
+        users.flush();
+
+        mvc.perform(
+                        post("/admin/users/" + disabledAdmin.getId() + "/disable")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertFalse(users.findById(disabledAdmin.getId()).orElseThrow().isEnabled());
+        assertTrue(users.findById(admin.getId()).orElseThrow().isEnabled());
+    }
+
+    @Test
+    void adminCanEditProfilesAndDuplicateNumbersAreRefused() throws Exception {
+        Student student =
+                users.save(
+                        new Student(
+                                "Editable Student",
+                                email("editable"),
+                                "hash",
+                                "REG-EDIT-1",
+                                "ICT",
+                                "Bachelor of Computer Science",
+                                "7-1",
+                                1,
+                                "0711111111"));
+        Student other =
+                users.save(
+                        new Student(
+                                "Other Student",
+                                email("other-student"),
+                                "hash",
+                                "REG-EDIT-2",
+                                "ICT",
+                                "Bachelor of Computer Science",
+                                "7-1",
+                                1,
+                                "0711111112"));
+
+        mvc.perform(
+                        post("/admin/users/" + student.getId() + "/edit")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf())
+                                .param("name", "Updated Student")
+                                .param("registrationNumber", "REG-EDIT-3")
+                                .param("phone", "0712222222"))
+                .andExpect(redirectedUrl("/admin/users/" + student.getId()));
+        assertTrue(
+                users.findById(student.getId()).orElseThrow().getName().equals("Updated Student"));
+        assertTrue(
+                users.findById(student.getId())
+                        .map(Student.class::cast)
+                        .orElseThrow()
+                        .getRegistrationNumber()
+                        .equals("REG-EDIT-3"));
+
+        mvc.perform(
+                        post("/admin/users/" + student.getId() + "/edit")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf())
+                                .param("name", "Updated Student")
+                                .param("registrationNumber", "REG-EDIT-2"))
+                .andExpect(redirectedUrl("/admin/users/" + student.getId()));
+        assertTrue(
+                users.findById(student.getId())
+                        .map(Student.class::cast)
+                        .orElseThrow()
+                        .getRegistrationNumber()
+                        .equals("REG-EDIT-3"));
+        assertTrue(
+                users.findById(other.getId())
+                        .map(Student.class::cast)
+                        .orElseThrow()
+                        .getRegistrationNumber()
+                        .equals("REG-EDIT-2"));
+    }
+
+    @Test
+    void adminResetLinkExpiresIsInvalidatedAndCanBeUsedOnlyOnce() throws Exception {
+        Student student =
+                users.save(
+                        new Student(
+                                "Reset Student",
+                                email("reset"),
+                                passwordEncoder.encode("old-password-123")));
+
+        String firstToken = adminAccounts.issueResetLink(admin.getId(), student.getId()).token();
+        var secondLink = adminAccounts.issueResetLink(admin.getId(), student.getId());
+        assertFalse(adminAccounts.isResetLinkUsable(firstToken));
+        assertTrue(adminAccounts.isResetLinkUsable(secondLink.token()));
+        var persisted =
+                resetTokens
+                        .findByTokenHash(
+                                java.util.HexFormat.of()
+                                        .formatHex(
+                                                java.security.MessageDigest.getInstance("SHA-256")
+                                                        .digest(
+                                                                secondLink
+                                                                        .token()
+                                                                        .getBytes(
+                                                                                java.nio.charset
+                                                                                        .StandardCharsets
+                                                                                        .UTF_8))))
+                        .orElseThrow();
+        assertNotEquals(secondLink.token(), persisted.getTokenHash());
+        assertTrue(persisted.getExpiresAt().isAfter(java.time.Instant.now()));
+
+        mvc.perform(get("/password-reset").param("token", secondLink.token()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("password-reset"))
+                .andExpect(content().string(containsString("Set a new password")));
+        mvc.perform(
+                        post("/password-reset")
+                                .with(csrf())
+                                .param("token", secondLink.token())
+                                .param("password", "new-password-456")
+                                .param("confirmation", "new-password-456"))
+                .andExpect(redirectedUrl("/login?passwordReset"));
+        assertTrue(
+                passwordEncoder.matches(
+                        "new-password-456",
+                        users.findById(student.getId()).orElseThrow().getPasswordHash()));
+        assertFalse(adminAccounts.isResetLinkUsable(secondLink.token()));
+        mvc.perform(
+                        post("/password-reset")
+                                .with(csrf())
+                                .param("token", secondLink.token())
+                                .param("password", "another-password-789")
+                                .param("confirmation", "another-password-789"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("password-reset"));
+    }
+
+    @Test
     void moduleFiltersAndAssignmentRemovalUsePersistedModuleData() throws Exception {
         jdbc.execute("alter table courses alter column instructor_id set not null");
         schemaUpdater.run(null);
@@ -307,6 +451,17 @@ class AdminAreaTest {
                 .andExpect(status().isForbidden());
         mvc.perform(
                         post("/admin/users/" + student.getId() + "/enable")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/users/" + student.getId() + "/edit")
+                                .with(user(student.getEmail()).roles("STUDENT"))
+                                .with(csrf())
+                                .param("name", "Not Allowed"))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/users/" + student.getId() + "/password-reset")
                                 .with(user(student.getEmail()).roles("STUDENT"))
                                 .with(csrf()))
                 .andExpect(status().isForbidden());
