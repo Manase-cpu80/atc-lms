@@ -98,13 +98,15 @@ class SidebarRenderingTest {
                 "/student",
                 List.of(
                         new PageVariant("/student", "My courses"),
+                        new PageVariant("/announcements", "Announcements"),
                         new PageVariant("/student/modules/" + course.getId(), "My courses"),
                         new PageVariant(
                                 "/student/modules/" + course.getId() + "/lessons/" + lessonId,
                                 "My courses")),
                 List.of(
                         new MenuItem("/student", "Dashboard", false),
-                        new MenuItem("/student", "My courses", true)),
+                        new MenuItem("/student", "My courses", true),
+                        new MenuItem("/announcements", "Announcements", false)),
                 List.of("/instructor", "/admin"));
     }
 
@@ -117,10 +119,12 @@ class SidebarRenderingTest {
                 List.of(
                         new PageVariant("/instructor", "Dashboard"),
                         new PageVariant("/instructor/modules", "My modules"),
+                        new PageVariant("/announcements", "Announcements"),
                         new PageVariant("/instructor/modules/" + course.getId(), "My modules")),
                 List.of(
                         new MenuItem("/instructor", "Dashboard", true),
-                        new MenuItem("/instructor/modules", "My modules", false)),
+                        new MenuItem("/instructor/modules", "My modules", false),
+                        new MenuItem("/announcements", "Announcements", false)),
                 List.of("/student", "/admin"));
     }
 
@@ -135,12 +139,18 @@ class SidebarRenderingTest {
                         new PageVariant("/admin/users", "Users"),
                         new PageVariant("/admin/lecturers", "Users"),
                         new PageVariant("/admin/modules", "Modules"),
-                        new PageVariant("/admin/academic", "Academic setup")),
+                        new PageVariant("/admin/academic", "Academic setup"),
+                        new PageVariant("/admin/reports", "Reports"),
+                        new PageVariant("/admin/audit", "Audit log"),
+                        new PageVariant("/announcements", "Announcements")),
                 List.of(
                         new MenuItem("/admin", "Dashboard", true),
                         new MenuItem("/admin/users", "Users", false),
                         new MenuItem("/admin/modules", "Modules", false),
-                        new MenuItem("/admin/academic", "Academic setup", false)),
+                        new MenuItem("/admin/academic", "Academic setup", false),
+                        new MenuItem("/announcements", "Announcements", false),
+                        new MenuItem("/admin/reports", "Reports", false),
+                        new MenuItem("/admin/audit", "Audit log", false)),
                 List.of("/student", "/instructor"));
     }
 
