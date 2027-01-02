@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quizzes | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="shell"><nav th:replace="~{sidebar :: sidebar(${user}, 'Quizzes')}"></nav><main class="p-4 flex-fill">
+  <h1>Quizzes</h1><p class="text-secondary">Open quizzes for modules in your programme and NTA level.</p>
+  <p class="card card-body text-secondary" th:if="${quizzes.isEmpty()}">There are no open quizzes for your modules right now.</p>
+  <div class="row g-3"><div class="col-12 col-lg-6" th:each="quiz : ${quizzes}"><article class="card card-body h-100"><h2 class="h3" th:text="${quiz.title}"></h2><p class="text-secondary mb-1" th:text="${quiz.courseTitle}"></p><p class="text-secondary" th:text="${quiz.durationMinutes} + ' minutes · ' + ${quiz.attemptLimit} + ' attempt(s) · Due ' + ${quiz.dueAt} + ' (EAT)'"></p><form th:action="@{/student/quizzes/{id}/start(id=${quiz.id})}" method="post"><button class="btn btn-primary" type="submit">Start quiz</button></form></article></div></div>
+</main></div></body></html>

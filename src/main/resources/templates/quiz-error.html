@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quiz action | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="shell"><nav th:replace="~{sidebar :: sidebar(${user}, 'Quizzes')}"></nav><main class="p-4 flex-fill"><section class="card card-body"><h1>Quiz action not completed</h1><p th:text="${message}"></p><a class="btn btn-primary align-self-start" th:href="${user.role() == 'STUDENT' ? '/student/quizzes' : '/instructor/quizzes'}">Return to quizzes</a></section></main></div></body></html>
