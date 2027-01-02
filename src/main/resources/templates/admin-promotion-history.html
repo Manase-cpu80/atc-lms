@@ -1,0 +1,15 @@
+﻿<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Promotion history | ATC Learning</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css">
+  <link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body><div class="shell admin-shell">
+  <nav th:replace="~{sidebar :: sidebar(${user}, 'Semester end')}"></nav>
+  <main class="admin-main">
+    <div class="admin-heading"><div><span class="admin-eyebrow">ACADEMIC RECORDS</span><h1>Promotion history</h1><p class="text-secondary mb-0">Recorded semester-end decisions are retained here.</p></div><a class="btn btn-primary" th:href="@{/admin/promotions}">New preview</a></div>
+    <div class="card"><div class="table-responsive"><table class="table table-vcenter card-table"><thead><tr><th>Student</th><th>Registration</th><th>Academic year</th><th>Decision</th><th>From / to</th><th>Carried modules</th><th>Recorded</th></tr></thead><tbody><tr th:each="record : ${history}"><td th:text="${record.studentName}"></td><td th:text="${record.registrationNumber}"></td><td th:text="${record.academicYear}"></td><td><span class="badge bg-blue-lt" th:text="${record.decision}"></span></td><td th:text="${record.fromNtaLevel + ' / year ' + record.fromYearOfStudy + (record.toNtaLevel == null ? '' : ' to ' + record.toNtaLevel + ' / year ' + record.toYearOfStudy)}"></td><td th:text="${record.carriedModules.isBlank() ? 'None' : record.carriedModules}"></td><td th:text="${record.createdAtLabel + ' EAT'}"></td></tr><tr th:if="${history.isEmpty()}"><td colspan="7" class="text-secondary">No promotion decisions have been recorded.</td></tr></tbody></table></div></div>
+  </main>
+</div></body></html>

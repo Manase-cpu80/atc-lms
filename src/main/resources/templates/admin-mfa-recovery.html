@@ -1,0 +1,4 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recovery codes | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="shell"><nav th:replace="~{sidebar :: sidebar(${user}, 'Security')}"></nav><main class="p-4 flex-fill"><h1>Save your recovery codes</h1><div class="alert alert-warning">Each code works once. This list is shown only now. Store it privately before continuing.</div><ul class="list-group mb-3"><li class="list-group-item font-monospace" th:each="code : ${recoveryCodes}" th:text="${code}"></li></ul><a class="btn btn-primary" th:href="@{/admin}">Continue to dashboard</a></main></div></body></html>

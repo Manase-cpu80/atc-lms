@@ -10,6 +10,11 @@ import org.springframework.data.repository.query.Param;
 import tz.ac.atc.lms.user.Instructor;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
+    @org.springframework.data.jpa.repository.Query(
+            "select c from Course c where (c.archived = false or c.archived is null) and c.programme in (select r.name from AcademicReference r where r.kind = tz.ac.atc.lms.admin.AcademicReferenceKind.PROGRAMME and r.parentName = :department and r.archived = false) order by c.programme, c.ntaLevel, c.semester, c.title")
+    java.util.List<Course> findAllByProgrammeDepartment(
+            @org.springframework.data.repository.query.Param("department") String department);
+
     Optional<Course> findFirstByTitleOrderByIdAsc(String title);
 
     Optional<Course> findByProgrammeAndNtaLevelAndSemesterAndTitle(
@@ -18,6 +23,12 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findByPublishedTrue();
 
     List<Course> findAllByOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc();
+
+    @Query(
+            "select c from Course c where c.programme = :programme and c.ntaLevel = :ntaLevel "
+                    + "and (c.archived = false or c.archived is null) order by c.semester, c.title")
+    List<Course> findActiveCoursesForProgrammeAndLevel(
+            @Param("programme") String programme, @Param("ntaLevel") Integer ntaLevel);
 
     List<Course> findAllByInstructorOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc(
             Instructor instructor);

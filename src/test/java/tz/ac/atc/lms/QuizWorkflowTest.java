@@ -165,8 +165,7 @@ class QuizWorkflowTest {
         var submitted = quizzes.submit(student, attempt.getId(), answers);
         assertEquals(new BigDecimal("7.00"), submitted.getScore());
         assertTrue(submitted.isSubmitted());
-        assertEquals(1, quizzes.studentResults(student).size());
-        assertEquals("Quiz Student", quizzes.studentResults(student).getFirst().studentName());
+        assertEquals(0, quizzes.studentResults(student).size(), "unpublished marks stay private");
         assertEquals(1, reports.reports().quizSubmissions());
         assertEquals(
                 "Quiz Student", reports.reports().recentQuizResults().getFirst().studentName());
@@ -185,8 +184,7 @@ class QuizWorkflowTest {
                 .andExpect(content().string(containsString("Quiz Student")));
         mvc.perform(get("/student/grades").with(user(student.getEmail()).roles("STUDENT")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Mixed assessment")))
-                .andExpect(content().string(containsString("7.00 / 7.00")));
+                .andExpect(content().string(not(containsString("Mixed assessment"))));
     }
 
     @Test
@@ -375,6 +373,63 @@ class QuizWorkflowTest {
                                 .with(user(lecturer.getEmail()).roles("INSTRUCTOR")))
                 .andExpect(status().isForbidden());
         assertFalse(quizRepository.findById(quiz.getId()).orElseThrow().isPublished());
+    }
+
+    @Test
+    void adminsApproveThenPublishMarksAndEveryChangeIsRecorded() throws Exception {
+        Quiz quiz = createQuiz(course, "Reviewable quiz", 1);
+        quizzes.addQuestion(
+                lecturer,
+                quiz.getId(),
+                QuestionType.TRUE_FALSE,
+                "True?",
+                BigDecimal.ONE,
+                List.of(),
+                List.of(),
+                "true");
+        quizzes.publish(lecturer, quiz.getId());
+        var attempt = quizzes.startAttempt(student, quiz.getId());
+        var question = quiz.getQuestions().getFirst();
+        var option = question.getOptions().getFirst();
+        var submitted =
+                quizzes.submit(
+                        student,
+                        attempt.getId(),
+                        Map.of(question.getId(), List.of(option.getId().toString())));
+
+        mvc.perform(get("/admin/results").with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Reviewable quiz")))
+                .andExpect(content().string(containsString("PENDING")));
+        mvc.perform(
+                        post("/admin/results/" + submitted.getId() + "/approve")
+                                .with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/results/" + submitted.getId() + "/approve")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertEquals(0, quizzes.studentResults(student).size());
+        mvc.perform(
+                        post("/admin/results/" + submitted.getId() + "/publish")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .with(csrf()))
+                .andExpect(status().is3xxRedirection());
+        assertEquals(1, quizzes.studentResults(student).size());
+        mvc.perform(
+                        get("/admin/results/" + submitted.getId() + "/history")
+                                .with(user(admin.getEmail()).roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("APPROVED")))
+                .andExpect(content().string(containsString("PUBLISHED")));
+        mvc.perform(get("/admin/results").with(user(student.getEmail()).roles("STUDENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/admin/results/" + submitted.getId() + "/publish")
+                                .with(user(lecturer.getEmail()).roles("INSTRUCTOR"))
+                                .with(csrf()))
+                .andExpect(status().isForbidden());
     }
 
     private Quiz createQuiz(Course module, String title, int attemptLimit) {

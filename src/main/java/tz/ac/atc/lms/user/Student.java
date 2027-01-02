@@ -15,6 +15,10 @@ public class Student extends User {
     private Integer yearOfStudy;
     private String phone;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "academic_status", length = 20)
+    private StudentAcademicStatus academicStatus = StudentAcademicStatus.ACTIVE;
+
     protected Student() {}
 
     public Student(String name, String email, String passwordHash) {
@@ -67,6 +71,20 @@ public class Student extends User {
 
     public Integer getYearOfStudy() {
         return yearOfStudy;
+    }
+
+    public StudentAcademicStatus getAcademicStatus() {
+        return academicStatus == null ? StudentAcademicStatus.ACTIVE : academicStatus;
+    }
+
+    public void promoteTo(String ntaLevel, int yearOfStudy) {
+        this.ntaLevel = ntaLevel;
+        this.yearOfStudy = yearOfStudy;
+        this.academicStatus = StudentAcademicStatus.ACTIVE;
+    }
+
+    public void graduate() {
+        this.academicStatus = StudentAcademicStatus.GRADUATED;
     }
 
     @Override

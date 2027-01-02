@@ -31,7 +31,7 @@ class FlywayMigrationTest {
 
     @Test
     void applicationSchemaIsMigratedAndValidatedByFlyway() {
-        assertEquals("9", flyway.info().current().getVersion().getVersion());
+        assertEquals("14", flyway.info().current().getVersion().getVersion());
         assertTrue(
                 jdbc.queryForObject("select count(*) from academic_references", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from admin_audit_events", Long.class) >= 0);
@@ -39,10 +39,18 @@ class FlywayMigrationTest {
         assertTrue(jdbc.queryForObject("select count(*) from quizzes", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from quiz_questions", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from quiz_attempts", Long.class) >= 0);
+        assertTrue(
+                jdbc.queryForObject("select count(*) from quiz_result_status_history", Long.class)
+                        >= 0);
+        assertTrue(
+                jdbc.queryForObject("select count(*) from failed_sign_in_events", Long.class) >= 0);
+        assertEquals(4L, jdbc.queryForObject("select count(*) from system_settings", Long.class));
+        assertEquals(
+                0L, jdbc.queryForObject("select count(*) from system_branding_logos", Long.class));
     }
 
     @Test
-    void preFlywayDatabaseIsRepairedByV9AndKeepsExistingRows() {
+    void preFlywayDatabaseIsRepairedByLaterMigrationsAndKeepsExistingRows() {
         JdbcDataSource source = new JdbcDataSource();
         String url =
                 "jdbc:h2:mem:baseline-" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1";
@@ -70,7 +78,7 @@ class FlywayMigrationTest {
                         .load();
         repairedMigration.migrate();
 
-        assertEquals("9", repairedMigration.info().current().getVersion().getVersion());
+        assertEquals("14", repairedMigration.info().current().getVersion().getVersion());
         assertDoesNotThrow(() -> validateHibernateSchema(source));
         assertEquals(2L, existing.queryForObject("select count(*) from users", Long.class));
         assertEquals(

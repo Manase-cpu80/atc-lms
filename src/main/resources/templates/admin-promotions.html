@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semester end | ATC Learning</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css">
+  <link rel="stylesheet" th:href="@{/css/app.css}"><link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body><div class="shell admin-shell">
+  <nav th:replace="~{sidebar :: sidebar(${user}, 'Semester end')}"></nav>
+  <main class="admin-main">
+    <div class="admin-heading"><div><span class="admin-eyebrow">ACADEMIC MANAGEMENT</span><h1>Semester end</h1><p class="text-secondary mb-0">Preview a cohort, decide promotion, repetition or graduation, and record carried modules.</p></div></div>
+    <div class="alert alert-success" th:if="${adminNotice != null}" th:text="${adminNotice}"></div>
+    <div class="alert alert-danger" th:if="${adminError != null}" th:text="${adminError}"></div>
+    <section class="card mb-4"><div class="card-header"><h2 class="card-title">Select the cohort</h2></div><form th:action="@{/admin/promotions/preview}" method="post"><div class="card-body admin-form-grid">
+      <label class="form-label">Programme<select class="form-select" name="programme" required><option value="">Choose a programme</option><option th:each="programme : ${programmes}" th:value="${programme}" th:text="${programme}"></option></select></label>
+      <label class="form-label">NTA level<input class="form-control" name="ntaLevel" placeholder="For example, 7-1" maxlength="20" required></label>
+      <label class="form-label">Year of study<input class="form-control" type="number" name="yearOfStudy" min="1" max="6" required></label>
+      <label class="form-label">Academic year<select class="form-select" name="academicYear" required><option value="">Choose an academic year</option><option th:each="year : ${academicYears}" th:value="${year}" th:text="${year}"></option></select></label>
+    </div><div class="card-footer"><button class="btn btn-primary" type="submit">Preview decisions</button><a class="btn btn-outline-primary ms-2" th:href="@{/admin/promotions/history}">View history</a></div></form></section>
+    <p class="text-secondary">Repeating students retain their current level and year. Promotion targets are entered per student. Graduation marks the account as graduated and removes it from active cohorts. Every decision and carried module is retained in history.</p>
+  </main>
+</div></body></html>

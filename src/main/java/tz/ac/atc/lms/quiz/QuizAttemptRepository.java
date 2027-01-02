@@ -20,5 +20,8 @@ public interface QuizAttemptRepository extends JpaRepository<QuizAttempt, Long> 
 
     Page<QuizAttempt> findAllBySubmittedAtIsNotNullOrderBySubmittedAtDesc(Pageable pageable);
 
+    Page<QuizAttempt> findAllBySubmittedAtIsNotNullOrderByResultStatusAscSubmittedAtDesc(
+            Pageable pageable);
+
     long countBySubmittedAtIsNotNull();
 }
