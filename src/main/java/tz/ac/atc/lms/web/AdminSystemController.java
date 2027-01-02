@@ -7,6 +7,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import tz.ac.atc.lms.admin.AdminSystemSettingsService;
 import tz.ac.atc.lms.user.Admin;
@@ -35,14 +36,21 @@ public class AdminSystemController {
     @PostMapping("/admin/system")
     String update(
             @RequestParam String collegeName,
-            @RequestParam String logoPath,
             @RequestParam(required = false) String currentSemester,
             @RequestParam int uploadLimitMb,
+            @RequestParam(required = false) MultipartFile logoFile,
+            @RequestParam(defaultValue = "false") boolean resetLogo,
             Principal principal,
             RedirectAttributes redirect) {
         Admin admin = requireAdmin(principal);
         try {
-            settings.update(admin.getId(), collegeName, logoPath, currentSemester, uploadLimitMb);
+            settings.update(
+                    admin.getId(),
+                    collegeName,
+                    currentSemester,
+                    uploadLimitMb,
+                    logoFile,
+                    resetLogo);
             redirect.addFlashAttribute("adminNotice", "System settings saved.");
         } catch (IllegalArgumentException exception) {
             redirect.addFlashAttribute("adminError", exception.getMessage());

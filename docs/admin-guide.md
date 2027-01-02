@@ -20,7 +20,7 @@ Administrators may post to everyone or one module. Approved lecturers may post o
 
 ## System settings
 
-Use **System** to set the college name shown in the shared navigation, select the installed ATC logo, choose the current active semester, and set the PDF note upload limit from 1 to 5 MB. The application continues to enforce its 5 MB ceiling. The storage total counts PDF note bytes held in the database; it excludes database indexes, other records and backups. The privacy notice is available from the System page.
+Use **System** to set the college name shown in the shared navigation, upload a PNG or JPEG logo (up to 1 MB and 2048 by 2048 pixels), reset to the installed ATC logo, choose the current active semester, and set the PDF note upload limit from 1 to 5 MB. Uploaded logo versions and notes are stored in the database, so they survive redeploys; resetting the logo deactivates the prior image without erasing it. The storage total counts saved logo and PDF note bytes; it excludes database indexes, other records and backups. The privacy notice is available from the System page.
 
 Before enabling authenticator sign-in for administrators, set `ADMIN_MFA_ENCRYPTION_KEY` in the deployment environment to a long random secret (at least 32 characters). Keep the same value across restarts and back it up in the deployment secret manager; changing or losing it prevents saved authenticator secrets from being decrypted. Administrators should save their one-time recovery codes securely during setup. Active-session tracking is in application memory, so ending other sessions is limited to the running application instance.
 

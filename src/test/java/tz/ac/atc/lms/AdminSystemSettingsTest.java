@@ -4,13 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,15 +58,23 @@ class AdminSystemSettingsTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/system")));
 
         mvc.perform(
-                        post("/admin/system")
+                        multipart("/admin/system")
                                 .param("collegeName", "College example")
-                                .param("logoPath", "/images/atc-logo.png")
                                 .param("uploadLimitMb", "1")
+                                .file(
+                                        new MockMultipartFile(
+                                                "logoFile", "logo.png", "image/png", tinyPng()))
                                 .with(user(admin.getEmail()).roles("ADMIN"))
                                 .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/admin/system"));
         assertEquals(1024L * 1024, settings.uploadLimitBytes());
+        assertEquals("/branding/logo", settings.branding().logoPath());
+        mvc.perform(get("/branding/logo"))
+                .andExpect(status().isOk())
+                .andExpect(
+                        org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                                .contentType("image/png"));
 
         Instructor instructor =
                 users.save(
@@ -84,7 +96,7 @@ class AdminSystemSettingsTest {
                 instructor,
                 "Stored note",
                 new MockMultipartFile("file", "small.pdf", "application/pdf", smallPdf));
-        assertEquals(smallPdf.length, settings.current().storageBytes());
+        assertEquals(smallPdf.length + tinyPng().length, settings.current().storageBytes());
         byte[] overLimit = new byte[(int) (1024 * 1024 + 1)];
         overLimit[0] = '%';
         org.junit.jupiter.api.Assertions.assertThrows(
@@ -106,7 +118,6 @@ class AdminSystemSettingsTest {
         mvc.perform(
                         post("/admin/system")
                                 .param("collegeName", "Changed")
-                                .param("logoPath", "/images/atc-logo.png")
                                 .param("uploadLimitMb", "1")
                                 .with(user(student.getEmail()).roles("STUDENT"))
                                 .with(csrf()))
@@ -118,14 +129,59 @@ class AdminSystemSettingsTest {
     void rejectsUnsupportedLogoAndUploadLimitOverApplicationMaximum() {
         org.junit.jupiter.api.Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> settings.update(admin.getId(), "ATC", "/images/../secret.png", "", 5));
+                () -> settings.update(admin.getId(), "", "", 5, null, false));
         org.junit.jupiter.api.Assertions.assertThrows(
                 IllegalArgumentException.class,
-                () -> settings.update(admin.getId(), "ATC", "/images/atc-logo.png", "", 6));
+                () -> settings.update(admin.getId(), "ATC", "", 6, null, false));
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        settings.update(
+                                admin.getId(),
+                                "ATC",
+                                "",
+                                5,
+                                new MockMultipartFile(
+                                        "logoFile",
+                                        "not-image.png",
+                                        "image/png",
+                                        "not image".getBytes()),
+                                false));
         assertEquals(AdminSystemSettingsService.MAX_UPLOAD_BYTES, settings.uploadLimitBytes());
+    }
+
+    @Test
+    void resettingToDefaultKeepsPreviouslyUploadedLogoBytes() throws Exception {
+        byte[] logo = tinyPng();
+        settings.update(
+                admin.getId(),
+                "ATC",
+                "",
+                5,
+                new MockMultipartFile("logoFile", "logo.png", "image/png", logo),
+                false);
+        settings.update(admin.getId(), "ATC", "", 5, null, true);
+        assertEquals("/images/atc-logo.png", settings.branding().logoPath());
+        assertEquals(logo.length, settings.current().storageBytes());
+        mvc.perform(get("/branding/logo"))
+                .andExpect(status().isOk())
+                .andExpect(
+                        org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                                .contentType("image/png"));
     }
 
     private static String email(String prefix) {
         return prefix + "-" + UUID.randomUUID() + "@atc.ac.tz";
+    }
+
+    private static byte[] tinyPng() {
+        try {
+            BufferedImage image = new BufferedImage(2, 2, BufferedImage.TYPE_INT_ARGB);
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", output);
+            return output.toByteArray();
+        } catch (java.io.IOException exception) {
+            throw new IllegalStateException(exception);
+        }
     }
 }
