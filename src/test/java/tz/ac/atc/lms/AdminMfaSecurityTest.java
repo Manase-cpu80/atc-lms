@@ -127,6 +127,25 @@ class AdminMfaSecurityTest {
     }
 
     @Test
+    void unfinishedAdminCanLoadStaticAssetsButOtherAdminPagesRemainGated() throws Exception {
+        mvc.perform(
+                        get("/css/app.css")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .sessionAttr("adminMfaRequired", true)
+                                .sessionAttr("adminMfaVerified", false))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("text/css"));
+
+        mvc.perform(
+                        get("/admin")
+                                .with(user(admin.getEmail()).roles("ADMIN"))
+                                .sessionAttr("adminMfaRequired", true)
+                                .sessionAttr("adminMfaVerified", false))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/security/verify"));
+    }
+
+    @Test
     void unfinishedSetupKeyCanBeRotatedButOnlyByAdminWithCsrf() throws Exception {
         MvcResult initial =
                 mvc.perform(

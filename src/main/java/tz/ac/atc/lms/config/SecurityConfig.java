@@ -242,7 +242,12 @@ public class SecurityConfig {
             boolean challengePage =
                     requestPath.startsWith("/admin/security/mfa")
                             || requestPath.equals("/admin/security/verify");
-            if (admin && required && !verified && !challengePage) {
+            boolean staticAsset =
+                    requestPath.startsWith("/css/")
+                            || requestPath.startsWith("/js/")
+                            || requestPath.startsWith("/images/")
+                            || requestPath.equals("/branding/logo");
+            if (admin && required && !verified && !challengePage && !staticAsset) {
                 response.sendRedirect("/admin/security/verify");
                 return;
             }
