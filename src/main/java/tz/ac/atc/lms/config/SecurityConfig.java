@@ -10,11 +10,17 @@ import org.springframework.context.annotation.*;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tz.ac.atc.lms.admin.FailedSignInEvent;
+import tz.ac.atc.lms.admin.FailedSignInRepository;
+import tz.ac.atc.lms.user.Admin;
+import tz.ac.atc.lms.user.User;
 import tz.ac.atc.lms.user.UserRepository;
 
 @Configuration
@@ -22,9 +28,11 @@ public class SecurityConfig {
     private static final ConcurrentHashMap<String, Attempt> ATTEMPTS = new ConcurrentHashMap<>();
 
     private final UserRepository users;
+    private final FailedSignInRepository failedSignIns;
 
-    public SecurityConfig(UserRepository users) {
+    public SecurityConfig(UserRepository users, FailedSignInRepository failedSignIns) {
         this.users = users;
+        this.failedSignIns = failedSignIns;
     }
 
     @Bean
@@ -64,11 +72,43 @@ public class SecurityConfig {
                                                                     .getName()
                                                                     .toLowerCase(
                                                                             java.util.Locale.ROOT));
-                                                    response.sendRedirect("/");
+                                                    User account =
+                                                            users.findByEmail(
+                                                                            authentication
+                                                                                    .getName())
+                                                                    .orElse(null);
+                                                    if (account instanceof Admin admin) {
+                                                        request.getSession(true)
+                                                                .setAttribute(
+                                                                        "adminMfaRequired", true);
+                                                        request.getSession()
+                                                                .setAttribute(
+                                                                        "adminMfaVerified", false);
+                                                        response.sendRedirect(
+                                                                admin.getMfaSecret() == null
+                                                                        ? "/admin/security/mfa"
+                                                                        : "/admin/security/verify");
+                                                    } else {
+                                                        response.sendRedirect("/");
+                                                    }
                                                 })
                                         .failureHandler(
                                                 (request, response, exception) -> {
                                                     String key = request.getParameter("username");
+                                                    String attempted =
+                                                            key == null
+                                                                    ? "(missing)"
+                                                                    : key.strip()
+                                                                            .toLowerCase(
+                                                                                    java.util.Locale
+                                                                                            .ROOT);
+                                                    if (attempted.length() > 255)
+                                                        attempted = attempted.substring(0, 255);
+                                                    failedSignIns.save(
+                                                            new FailedSignInEvent(
+                                                                    attempted,
+                                                                    request.getRemoteAddr(),
+                                                                    Instant.now()));
                                                     if (key != null)
                                                         ATTEMPTS.compute(
                                                                 key.strip()
@@ -104,8 +144,21 @@ public class SecurityConfig {
                 .logout(l -> l.logoutSuccessUrl("/login?logout"))
                 .addFilterBefore(
                         new LoginThrottleFilter(), UsernamePasswordAuthenticationFilter.class)
+                .sessionManagement(
+                        session -> session.maximumSessions(20).sessionRegistry(sessionRegistry()))
                 .addFilterBefore(new AccountStatusFilter(users), AuthorizationFilter.class)
+                .addFilterBefore(new AdminMfaGateFilter(), AuthorizationFilter.class)
                 .build();
+    }
+
+    @Bean
+    SessionRegistry sessionRegistry() {
+        return new SessionRegistryImpl();
+    }
+
+    @Bean
+    org.springframework.security.web.session.HttpSessionEventPublisher httpSessionEventPublisher() {
+        return new org.springframework.security.web.session.HttpSessionEventPublisher();
     }
 
     private record Attempt(int count, Instant until) {}
@@ -155,6 +208,37 @@ public class SecurityConfig {
                 HttpSession session = request.getSession(false);
                 if (session != null) session.invalidate();
                 response.sendRedirect("/login?disabled");
+                return;
+            }
+            chain.doFilter(request, response);
+        }
+    }
+
+    private static class AdminMfaGateFilter
+            extends org.springframework.web.filter.OncePerRequestFilter {
+        @Override
+        protected void doFilterInternal(
+                HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+                throws ServletException, IOException {
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            HttpSession session = request.getSession(false);
+            boolean admin =
+                    authentication != null
+                            && authentication.getAuthorities().stream()
+                                    .anyMatch(
+                                            authority ->
+                                                    authority.getAuthority().equals("ROLE_ADMIN"));
+            boolean required =
+                    session != null
+                            && Boolean.TRUE.equals(session.getAttribute("adminMfaRequired"));
+            boolean verified =
+                    session != null
+                            && Boolean.TRUE.equals(session.getAttribute("adminMfaVerified"));
+            boolean challengePage =
+                    request.getServletPath().startsWith("/admin/security/mfa")
+                            || request.getServletPath().equals("/admin/security/verify");
+            if (admin && required && !verified && !challengePage) {
+                response.sendRedirect("/admin/security/verify");
                 return;
             }
             chain.doFilter(request, response);
