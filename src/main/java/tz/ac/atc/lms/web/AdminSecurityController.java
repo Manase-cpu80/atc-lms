@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import tz.ac.atc.lms.admin.AdminMfaQrCodeService;
 import tz.ac.atc.lms.admin.AdminMfaService;
 import tz.ac.atc.lms.admin.AdminSecurityService;
 import tz.ac.atc.lms.user.Admin;
@@ -18,12 +19,17 @@ import tz.ac.atc.lms.user.UserService;
 @Controller
 public class AdminSecurityController {
     private final AdminMfaService mfa;
+    private final AdminMfaQrCodeService qrCodes;
     private final AdminSecurityService security;
     private final UserService users;
 
     public AdminSecurityController(
-            AdminMfaService mfa, AdminSecurityService security, UserService users) {
+            AdminMfaService mfa,
+            AdminMfaQrCodeService qrCodes,
+            AdminSecurityService security,
+            UserService users) {
         this.mfa = mfa;
+        this.qrCodes = qrCodes;
         this.security = security;
         this.users = users;
     }
@@ -53,8 +59,21 @@ public class AdminSecurityController {
         }
         common(admin, model);
         model.addAttribute("secret", secret);
-        model.addAttribute("otpauthUri", session.getAttribute("adminMfaSetupUri"));
+        model.addAttribute(
+                "qrCodeDataUri",
+                qrCodes.dataUri((String) session.getAttribute("adminMfaSetupUri")));
         return "admin-mfa-setup";
+    }
+
+    @PostMapping("/admin/security/mfa/reset")
+    String resetSetup(Principal principal, HttpSession session) {
+        Admin admin = requireAdmin(principal);
+        if (mfa.isEnabled(admin.getId())) return "redirect:/admin/security/verify";
+        security.endOtherSessions(admin.getId(), session.getId());
+        AdminMfaService.Setup setup = mfa.setup(admin.getId());
+        session.setAttribute("adminMfaSetupSecret", setup.secret());
+        session.setAttribute("adminMfaSetupUri", setup.otpauthUri());
+        return "redirect:/admin/security/mfa?keyReset";
     }
 
     @PostMapping("/admin/security/mfa/enable")
@@ -73,7 +92,9 @@ public class AdminSecurityController {
         } catch (IllegalArgumentException | IllegalStateException exception) {
             model.addAttribute("error", exception.getMessage());
             model.addAttribute("secret", secret);
-            model.addAttribute("otpauthUri", session.getAttribute("adminMfaSetupUri"));
+            model.addAttribute(
+                    "qrCodeDataUri",
+                    qrCodes.dataUri((String) session.getAttribute("adminMfaSetupUri")));
             common(admin, model);
             return "admin-mfa-setup";
         }
