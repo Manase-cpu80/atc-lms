@@ -20,7 +20,7 @@ class FlywayMigrationTest {
 
     @Test
     void applicationSchemaIsMigratedAndValidatedByFlyway() {
-        assertEquals("5", flyway.info().current().getVersion().getVersion());
+        assertEquals("6", flyway.info().current().getVersion().getVersion());
         assertTrue(
                 jdbc.queryForObject("select count(*) from academic_references", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from admin_audit_events", Long.class) >= 0);
@@ -31,7 +31,7 @@ class FlywayMigrationTest {
     }
 
     @Test
-    void baseliningAnExistingDatabaseKeepsRowsAndAddsOnlyOversightTables() {
+    void baseliningAnExistingDatabaseKeepsRowsAndAddsLaterSchemaTables() {
         JdbcDataSource source = new JdbcDataSource();
         source.setURL(
                 "jdbc:h2:mem:baseline-" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1");
@@ -53,11 +53,14 @@ class FlywayMigrationTest {
         assertEquals(1L, existing.queryForObject("select count(*) from users", Long.class));
         assertEquals(7L, existing.queryForObject("select id from users", Long.class));
         assertTrue(existing.queryForObject("select count(*) from announcements", Long.class) == 0);
+        assertTrue(
+                existing.queryForObject("select count(*) from academic_references", Long.class)
+                        >= 0);
         assertEquals(
                 "YES",
                 existing.queryForObject(
                         "select is_nullable from information_schema.columns where table_name = 'COURSES' and column_name = 'INSTRUCTOR_ID'",
                         String.class));
-        assertEquals("5", migration.info().current().getVersion().getVersion());
+        assertEquals("6", migration.info().current().getVersion().getVersion());
     }
 }
