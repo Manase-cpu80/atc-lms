@@ -53,7 +53,9 @@ public class AdminOversightController {
         Admin admin = requireAdmin(principal);
         model.addAttribute("user", admin);
         model.addAttribute("pendingUserCount", users.pendingLecturerCount());
-        model.addAttribute("reports", reports.reports());
+        AdminReportService.Reports data = reports.reports();
+        model.addAttribute("reports", data);
+        model.addAttribute("quizResults", data.recentQuizResults());
         return "admin-reports";
     }
 
