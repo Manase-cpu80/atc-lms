@@ -20,7 +20,7 @@ class FlywayMigrationTest {
 
     @Test
     void applicationSchemaIsMigratedAndValidatedByFlyway() {
-        assertEquals("7", flyway.info().current().getVersion().getVersion());
+        assertEquals("8", flyway.info().current().getVersion().getVersion());
         assertTrue(
                 jdbc.queryForObject("select count(*) from academic_references", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from admin_audit_events", Long.class) >= 0);
@@ -63,6 +63,11 @@ class FlywayMigrationTest {
                                 "select count(*) from information_schema.columns where table_name = 'COURSES' and column_name = 'ACADEMIC_YEAR'",
                                 Long.class)
                         == 1);
+        assertTrue(
+                existing.queryForObject(
+                                "select count(*) from information_schema.columns where table_name = 'COURSES' and column_name = 'ARCHIVED'",
+                                Long.class)
+                        == 1);
         assertTrue(existing.queryForObject("select count(*) from announcements", Long.class) == 0);
         assertTrue(
                 existing.queryForObject("select count(*) from academic_references", Long.class)
@@ -72,6 +77,6 @@ class FlywayMigrationTest {
                 existing.queryForObject(
                         "select is_nullable from information_schema.columns where table_name = 'COURSES' and column_name = 'INSTRUCTOR_ID'",
                         String.class));
-        assertEquals("7", migration.info().current().getVersion().getVersion());
+        assertEquals("8", migration.info().current().getVersion().getVersion());
     }
 }
