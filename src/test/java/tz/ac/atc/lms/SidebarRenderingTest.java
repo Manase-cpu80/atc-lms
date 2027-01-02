@@ -98,6 +98,8 @@ class SidebarRenderingTest {
                 "/student",
                 List.of(
                         new PageVariant("/student", "My courses"),
+                        new PageVariant("/student/quizzes", "Quizzes"),
+                        new PageVariant("/student/grades", "Grades"),
                         new PageVariant("/announcements", "Announcements"),
                         new PageVariant("/student/modules/" + course.getId(), "My courses"),
                         new PageVariant(
@@ -106,6 +108,8 @@ class SidebarRenderingTest {
                 List.of(
                         new MenuItem("/student", "Dashboard", false),
                         new MenuItem("/student", "My courses", true),
+                        new MenuItem("/student/quizzes", "Quizzes", false),
+                        new MenuItem("/student/grades", "Grades", false),
                         new MenuItem("/announcements", "Announcements", false)),
                 List.of("/instructor", "/admin"));
     }
@@ -119,11 +123,15 @@ class SidebarRenderingTest {
                 List.of(
                         new PageVariant("/instructor", "Dashboard"),
                         new PageVariant("/instructor/modules", "My modules"),
+                        new PageVariant("/instructor/quizzes", "Quizzes"),
+                        new PageVariant("/instructor/results", "Results"),
                         new PageVariant("/announcements", "Announcements"),
                         new PageVariant("/instructor/modules/" + course.getId(), "My modules")),
                 List.of(
                         new MenuItem("/instructor", "Dashboard", true),
                         new MenuItem("/instructor/modules", "My modules", false),
+                        new MenuItem("/instructor/quizzes", "Quizzes", false),
+                        new MenuItem("/instructor/results", "Results", false),
                         new MenuItem("/announcements", "Announcements", false)),
                 List.of("/student", "/admin"));
     }

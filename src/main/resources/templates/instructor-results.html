@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Results | ATC Learning</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.7.4/dist/css/tabler.min.css"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><div class="shell"><nav th:replace="~{sidebar :: sidebar(${user}, 'Results')}"></nav><main class="p-4 flex-fill"><h1>Quiz results</h1><p class="text-secondary">Submitted attempts for quizzes on modules assigned to you.</p>
+  <div class="card card-body text-secondary" th:if="${results.isEmpty()}">No quiz results are available yet.</div>
+  <div class="table-responsive" th:unless="${results.isEmpty()}"><table class="table table-vcenter"><thead><tr><th>Student</th><th>Quiz</th><th>Module</th><th>Attempt</th><th>Score</th><th>Submitted (EAT)</th></tr></thead><tbody><tr th:each="result : ${results}"><td th:text="${result.studentName}"></td><td th:text="${result.quizTitle}"></td><td th:text="${result.moduleTitle}"></td><td th:text="${result.attemptNumber}"></td><td th:text="${result.score} + ' / ' + ${result.maximumScore}"></td><td th:text="${result.submittedAt}"></td></tr></tbody></table></div>
+</main></div></body></html>

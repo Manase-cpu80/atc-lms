@@ -124,7 +124,7 @@ class AdminOversightTest {
                         content()
                                 .string(
                                         containsString(
-                                                "Quiz features and result records are not present")));
+                                                "No quiz submissions have been recorded yet")));
         Student activeStudent = users.save(new Student("Active student", email("active"), "hash"));
         mvc.perform(get("/admin/audit").with(user(activeStudent.getEmail()).roles("STUDENT")))
                 .andExpect(status().isForbidden());
