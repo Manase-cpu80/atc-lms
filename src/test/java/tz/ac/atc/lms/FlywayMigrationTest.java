@@ -20,7 +20,7 @@ class FlywayMigrationTest {
 
     @Test
     void applicationSchemaIsMigratedAndValidatedByFlyway() {
-        assertEquals("6", flyway.info().current().getVersion().getVersion());
+        assertEquals("7", flyway.info().current().getVersion().getVersion());
         assertTrue(
                 jdbc.queryForObject("select count(*) from academic_references", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from admin_audit_events", Long.class) >= 0);
@@ -41,6 +41,8 @@ class FlywayMigrationTest {
         existing.execute(
                 "create table courses (id bigint primary key, instructor_id bigint not null, title varchar(255))");
         existing.update("insert into users (id) values (7)");
+        existing.update(
+                "insert into courses (id, instructor_id, title) values (11, 7, 'Existing course')");
 
         Flyway migration =
                 Flyway.configure()
@@ -52,6 +54,15 @@ class FlywayMigrationTest {
 
         assertEquals(1L, existing.queryForObject("select count(*) from users", Long.class));
         assertEquals(7L, existing.queryForObject("select id from users", Long.class));
+        assertEquals(1L, existing.queryForObject("select count(*) from courses", Long.class));
+        assertEquals(
+                "Existing course",
+                existing.queryForObject("select title from courses where id = 11", String.class));
+        assertTrue(
+                existing.queryForObject(
+                                "select count(*) from information_schema.columns where table_name = 'COURSES' and column_name = 'ACADEMIC_YEAR'",
+                                Long.class)
+                        == 1);
         assertTrue(existing.queryForObject("select count(*) from announcements", Long.class) == 0);
         assertTrue(
                 existing.queryForObject("select count(*) from academic_references", Long.class)
@@ -61,6 +72,6 @@ class FlywayMigrationTest {
                 existing.queryForObject(
                         "select is_nullable from information_schema.columns where table_name = 'COURSES' and column_name = 'INSTRUCTOR_ID'",
                         String.class));
-        assertEquals("6", migration.info().current().getVersion().getVersion());
+        assertEquals("7", migration.info().current().getVersion().getVersion());
     }
 }
