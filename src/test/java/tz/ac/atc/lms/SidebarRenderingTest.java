@@ -148,6 +148,8 @@ class SidebarRenderingTest {
                         new PageVariant("/admin/lecturers", "Users"),
                         new PageVariant("/admin/modules", "Modules"),
                         new PageVariant("/admin/academic", "Academic setup"),
+                        new PageVariant("/admin/promotions", "Semester end"),
+                        new PageVariant("/admin/promotions/history", "Semester end"),
                         new PageVariant("/admin/reports", "Reports"),
                         new PageVariant("/admin/audit", "Audit log"),
                         new PageVariant("/announcements", "Announcements")),
@@ -156,6 +158,7 @@ class SidebarRenderingTest {
                         new MenuItem("/admin/users", "Users", false),
                         new MenuItem("/admin/modules", "Modules", false),
                         new MenuItem("/admin/academic", "Academic setup", false),
+                        new MenuItem("/admin/promotions", "Semester end", false),
                         new MenuItem("/announcements", "Announcements", false),
                         new MenuItem("/admin/reports", "Reports", false),
                         new MenuItem("/admin/audit", "Audit log", false)),
@@ -178,7 +181,7 @@ class SidebarRenderingTest {
                             .getResponse()
                             .getContentAsString();
 
-            List<MenuItem> actualItems = sidebarItems(html);
+            List<MenuItem> actualItems = sidebarItems(html, role + " sidebar on " + page.path());
             List<MenuItem> expectedItems =
                     menuItems.stream()
                             .map(
@@ -204,11 +207,12 @@ class SidebarRenderingTest {
         }
     }
 
-    private static List<MenuItem> sidebarItems(String html) {
+    private static List<MenuItem> sidebarItems(String html, String context) {
         int sidebarStart = html.indexOf("<nav class=\"side\"");
         int sidebarEnd = html.indexOf("</nav>", sidebarStart);
         if (sidebarStart < 0 || sidebarEnd < 0)
-            throw new AssertionError("Rendered page did not include the shared sidebar");
+            throw new AssertionError(
+                    "Rendered page did not include the shared sidebar: " + context);
 
         String sidebar = html.substring(sidebarStart, sidebarEnd);
         Matcher anchors = ANCHOR.matcher(sidebar);

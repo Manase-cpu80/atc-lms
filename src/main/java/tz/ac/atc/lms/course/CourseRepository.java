@@ -19,6 +19,12 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
 
     List<Course> findAllByOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc();
 
+    @Query(
+            "select c from Course c where c.programme = :programme and c.ntaLevel = :ntaLevel "
+                    + "and (c.archived = false or c.archived is null) order by c.semester, c.title")
+    List<Course> findActiveCoursesForProgrammeAndLevel(
+            @Param("programme") String programme, @Param("ntaLevel") Integer ntaLevel);
+
     List<Course> findAllByInstructorOrderByProgrammeAscNtaLevelAscSemesterAscTitleAsc(
             Instructor instructor);
 

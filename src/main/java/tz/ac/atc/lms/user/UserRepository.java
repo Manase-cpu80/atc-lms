@@ -59,6 +59,13 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
 
     Page<User> findAllByOrderByIdDesc(Pageable pageable);
 
+    java.util.List<Student>
+            findAllByProgrammeAndNtaLevelAndYearOfStudyAndAcademicStatusOrderByNameAsc(
+                    String programme,
+                    String ntaLevel,
+                    Integer yearOfStudy,
+                    StudentAcademicStatus status);
+
     @Query(
             "select s.programme as programme, count(s) as studentCount from Student s "
                     + "where s.programme is not null group by s.programme order by s.programme")

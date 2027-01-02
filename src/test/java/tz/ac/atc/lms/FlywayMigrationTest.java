@@ -31,7 +31,7 @@ class FlywayMigrationTest {
 
     @Test
     void applicationSchemaIsMigratedAndValidatedByFlyway() {
-        assertEquals("9", flyway.info().current().getVersion().getVersion());
+        assertEquals("10", flyway.info().current().getVersion().getVersion());
         assertTrue(
                 jdbc.queryForObject("select count(*) from academic_references", Long.class) >= 0);
         assertTrue(jdbc.queryForObject("select count(*) from admin_audit_events", Long.class) >= 0);
@@ -70,7 +70,7 @@ class FlywayMigrationTest {
                         .load();
         repairedMigration.migrate();
 
-        assertEquals("9", repairedMigration.info().current().getVersion().getVersion());
+        assertEquals("10", repairedMigration.info().current().getVersion().getVersion());
         assertDoesNotThrow(() -> validateHibernateSchema(source));
         assertEquals(2L, existing.queryForObject("select count(*) from users", Long.class));
         assertEquals(
