@@ -10,6 +10,11 @@ import org.springframework.data.repository.query.Param;
 import tz.ac.atc.lms.user.Instructor;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
+    @org.springframework.data.jpa.repository.Query(
+            "select c from Course c where (c.archived = false or c.archived is null) and c.programme in (select r.name from AcademicReference r where r.kind = tz.ac.atc.lms.admin.AcademicReferenceKind.PROGRAMME and r.parentName = :department and r.archived = false) order by c.programme, c.ntaLevel, c.semester, c.title")
+    java.util.List<Course> findAllByProgrammeDepartment(
+            @org.springframework.data.repository.query.Param("department") String department);
+
     Optional<Course> findFirstByTitleOrderByIdAsc(String title);
 
     Optional<Course> findByProgrammeAndNtaLevelAndSemesterAndTitle(

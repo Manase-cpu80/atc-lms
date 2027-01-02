@@ -50,6 +50,8 @@ public class SecurityConfig {
                                         .hasRole("INSTRUCTOR")
                                         .requestMatchers("/admin/**")
                                         .hasRole("ADMIN")
+                                        .requestMatchers("/hod/**")
+                                        .hasRole("HEAD_OF_DEPARTMENT")
                                         .anyRequest()
                                         .authenticated())
                 .formLogin(

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tz.ac.atc.lms.user.Admin;
+import tz.ac.atc.lms.user.HeadOfDepartment;
 import tz.ac.atc.lms.user.Instructor;
 import tz.ac.atc.lms.user.PendingUser;
 import tz.ac.atc.lms.user.Student;
@@ -28,7 +29,8 @@ public class AdminUserDirectoryService {
     public Page<UserRow> search(
             String search, String role, String status, int page, int size, long currentAdminId) {
         String normalizedSearch = blankToNull(search);
-        String normalizedRole = allowed(role, "STUDENT", "INSTRUCTOR", "ADMIN", "PENDING");
+        String normalizedRole =
+                allowed(role, "STUDENT", "INSTRUCTOR", "ADMIN", "HEAD_OF_DEPARTMENT", "PENDING");
         String normalizedStatus = allowed(status, "PENDING", "APPROVED", "ENABLED", "DISABLED");
         Page<User> result =
                 users.findAll(
@@ -53,7 +55,11 @@ public class AdminUserDirectoryService {
         String department =
                 user instanceof Instructor instructor
                         ? instructor.getDepartment()
-                        : user instanceof Student student ? student.getDepartment() : null;
+                        : user instanceof Student student
+                                ? student.getDepartment()
+                                : user instanceof HeadOfDepartment head
+                                        ? head.getDepartment()
+                                        : null;
         String title = user instanceof Instructor instructor ? instructor.getTitle() : null;
         String phone =
                 user instanceof Instructor instructor
@@ -103,6 +109,7 @@ public class AdminUserDirectoryService {
                     case "STUDENT" -> Student.class;
                     case "INSTRUCTOR" -> Instructor.class;
                     case "ADMIN" -> Admin.class;
+                    case "HEAD_OF_DEPARTMENT" -> HeadOfDepartment.class;
                     default -> PendingUser.class;
                 });
     }
