@@ -13,6 +13,7 @@ h1 { color: var(--navy); }
 .side-links { display: flex; flex-direction: column; gap: .5rem; }
 .side-links a { display: flex; align-items: center; gap: .75rem; }
 .side-links svg { width: 20px; height: 20px; flex: 0 0 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.side-toggle svg { width: 20px; height: 20px; flex: 0 0 20px; }
 .side a:hover, .side a:focus-visible { color: #fff; background: rgba(255,255,255,.08); }
 .side a.active { background: var(--sage); color: var(--navy); text-decoration: none; }
 .side form { margin-top: auto; }

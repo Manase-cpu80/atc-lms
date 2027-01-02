@@ -237,9 +237,11 @@ public class SecurityConfig {
             boolean verified =
                     session != null
                             && Boolean.TRUE.equals(session.getAttribute("adminMfaVerified"));
+            String contextPath = request.getContextPath();
+            String requestPath = request.getRequestURI().substring(contextPath.length());
             boolean challengePage =
-                    request.getServletPath().startsWith("/admin/security/mfa")
-                            || request.getServletPath().equals("/admin/security/verify");
+                    requestPath.startsWith("/admin/security/mfa")
+                            || requestPath.equals("/admin/security/verify");
             if (admin && required && !verified && !challengePage) {
                 response.sendRedirect("/admin/security/verify");
                 return;
