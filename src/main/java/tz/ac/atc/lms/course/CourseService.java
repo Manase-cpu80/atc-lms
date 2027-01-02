@@ -9,6 +9,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import tz.ac.atc.lms.admin.AdminSystemSettingsService;
 import tz.ac.atc.lms.user.Admin;
 import tz.ac.atc.lms.user.Instructor;
 
@@ -18,9 +19,11 @@ public class CourseService {
     public static final long MAX_PDF_SIZE = 5L * 1024 * 1024;
 
     private final CourseRepository courses;
+    private final AdminSystemSettingsService systemSettings;
 
-    public CourseService(CourseRepository courses) {
+    public CourseService(CourseRepository courses, AdminSystemSettingsService systemSettings) {
         this.courses = courses;
+        this.systemSettings = systemSettings;
     }
 
     /** Creates a new unpublished course owned by the given instructor. */
@@ -291,7 +294,7 @@ public class CourseService {
             Long courseId, Long moduleId, Instructor actor, String title, MultipartFile file) {
         Course course = requireOwnedCourse(courseId, actor);
         CourseModule module = findModule(course, moduleId);
-        PdfUpload upload = requirePdf(file);
+        PdfUpload upload = requirePdf(file, systemSettings.uploadLimitBytes());
         Lesson lesson =
                 module.addPdfLesson(
                         requireText(title, "Lesson title"), upload.name(), upload.data());
@@ -304,8 +307,12 @@ public class CourseService {
     public ImportedPdf importDraftPdfNote(
             Long courseId, Instructor actor, String title, String fileName, byte[] data) {
         Course course = requireOwnedCourse(courseId, actor);
-        if (data == null || data.length == 0 || data.length > MAX_PDF_SIZE || !isPdf(data))
-            throw new IllegalArgumentException("Imported PDF is invalid or exceeds 5 MB");
+        if (data == null
+                || data.length == 0
+                || data.length > systemSettings.uploadLimitBytes()
+                || !isPdf(data))
+            throw new IllegalArgumentException(
+                    "Imported PDF is invalid or exceeds the configured upload limit");
         for (CourseModule existingModule : course.getModules()) {
             for (Lesson existingLesson : existingModule.getLessons()) {
                 if (existingLesson.getType() == LessonType.PDF_NOTE
@@ -351,7 +358,7 @@ public class CourseService {
             case VIDEO -> video = requireYoutubeUrl(videoUrl);
             case PDF_NOTE -> {
                 if (file != null && !file.isEmpty()) {
-                    PdfUpload upload = requirePdf(file);
+                    PdfUpload upload = requirePdf(file, systemSettings.uploadLimitBytes());
                     fileName = upload.name();
                     pdf = upload.data();
                 } else if (lesson.getType() != LessonType.PDF_NOTE || lesson.getPdfData() == null) {
@@ -504,14 +511,14 @@ public class CourseService {
         throw new IllegalArgumentException("Enter a valid YouTube URL");
     }
 
-    private static PdfUpload requirePdf(MultipartFile file) {
+    private static PdfUpload requirePdf(MultipartFile file, long maxBytes) {
         if (file == null || file.isEmpty()) throw new IllegalArgumentException("Select a PDF note");
-        if (file.getSize() > MAX_PDF_SIZE)
-            throw new IllegalArgumentException("PDF notes must be 5 MB or smaller");
+        if (file.getSize() > maxBytes)
+            throw new IllegalArgumentException("PDF notes exceed the configured upload limit");
         try {
             byte[] bytes = file.getBytes();
-            if (bytes.length > MAX_PDF_SIZE)
-                throw new IllegalArgumentException("PDF notes must be 5 MB or smaller");
+            if (bytes.length > maxBytes)
+                throw new IllegalArgumentException("PDF notes exceed the configured upload limit");
             if (!isPdf(bytes))
                 throw new IllegalArgumentException("Uploaded file is not a valid PDF");
             String original = file.getOriginalFilename();

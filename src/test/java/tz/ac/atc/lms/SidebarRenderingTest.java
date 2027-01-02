@@ -153,6 +153,7 @@ class SidebarRenderingTest {
                         new PageVariant("/admin/results", "Results"),
                         new PageVariant("/admin/heads", "Department heads"),
                         new PageVariant("/admin/security", "Security"),
+                        new PageVariant("/admin/system", "System"),
                         new PageVariant("/admin/reports", "Reports"),
                         new PageVariant("/admin/audit", "Audit log"),
                         new PageVariant("/announcements", "Announcements")),
@@ -167,7 +168,8 @@ class SidebarRenderingTest {
                         new MenuItem("/announcements", "Announcements", false),
                         new MenuItem("/admin/reports", "Reports", false),
                         new MenuItem("/admin/audit", "Audit log", false),
-                        new MenuItem("/admin/security", "Security", false)),
+                        new MenuItem("/admin/security", "Security", false),
+                        new MenuItem("/admin/system", "System", false)),
                 List.of("/student", "/instructor"));
     }
 

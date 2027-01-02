@@ -1,5 +1,5 @@
 <nav class="side" th:fragment="sidebar(user, activeItem)">
-  <strong><span class="side-brand-label">ATC Learning</span></strong>
+  <strong><img th:src="${branding == null ? '/images/atc-logo.png' : branding.logoPath}" alt="" width="30" height="30" style="object-fit:contain;vertical-align:middle;margin-right:.5rem"><span class="side-brand-label" th:text="${branding == null ? 'ATC Learning' : branding.collegeName}">ATC Learning</span></strong>
   <button th:if="${user.role() == 'ADMIN'}" class="side-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="side-links">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="side-label">Collapse</span>
   </button>
@@ -24,6 +24,7 @@
       <a th:href="@{/admin/reports}" th:classappend="${activeItem == 'Reports'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-6"/></svg><span class="side-label">Reports</span></a>
       <a th:href="@{/admin/audit}" th:classappend="${activeItem == 'Audit log'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="side-label">Audit log</span></a>
       <a th:href="@{/admin/security}" th:classappend="${activeItem == 'Security'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg><span class="side-label">Security</span></a>
+      <a th:href="@{/admin/system}" th:classappend="${activeItem == 'System'} ? ' active'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 1.1 1.9-2 2-1.9-1.1a7 7 0 0 1-2.1.9L14 21h-4l-.5-2.3a7 7 0 0 1-2.1-.9L5.5 19l-2-2L4.6 15a7 7 0 0 1-.9-2.1L1.5 12l2.2-.9a7 7 0 0 1 .9-2.1L3.5 7l2-2 1.9 1.1a7 7 0 0 1 2.1-.9L10 3h4l.5 2.2a7 7 0 0 1 2.1.9L18.5 5l2 2L19.4 9a7 7 0 0 1 .9 2.1l2.2.9-2.2.9a7 7 0 0 1-.9 2.1z"/></svg><span class="side-label">System</span></a>
     </th:block>
   </div>
   <form th:action="@{/logout}" method="post"><button class="btn btn-sm w-100"><span class="side-label">Sign out</span></button></form>
