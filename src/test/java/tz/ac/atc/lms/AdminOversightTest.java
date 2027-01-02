@@ -26,6 +26,7 @@ import tz.ac.atc.lms.admin.AnnouncementService;
 import tz.ac.atc.lms.course.Course;
 import tz.ac.atc.lms.course.CourseRepository;
 import tz.ac.atc.lms.user.Admin;
+import tz.ac.atc.lms.user.HeadOfDepartment;
 import tz.ac.atc.lms.user.Instructor;
 import tz.ac.atc.lms.user.Student;
 import tz.ac.atc.lms.user.UserRepository;
@@ -149,6 +150,23 @@ class AdminOversightTest {
         mvc.perform(get("/announcements").with(user(admin.getEmail()).roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Shared notice")));
+    }
+
+    @Test
+    void departmentHeadCannotAccessCollegeWideOversightOrPostAnnouncements() throws Exception {
+        HeadOfDepartment head =
+                users.save(new HeadOfDepartment("Department Head", email("head"), "hash", "ICT"));
+        mvc.perform(get("/admin/audit").with(user(head.getEmail()).roles("HEAD_OF_DEPARTMENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/admin/reports").with(user(head.getEmail()).roles("HEAD_OF_DEPARTMENT")))
+                .andExpect(status().isForbidden());
+        mvc.perform(
+                        post("/announcements")
+                                .with(user(head.getEmail()).roles("HEAD_OF_DEPARTMENT"))
+                                .with(csrf())
+                                .param("title", "No")
+                                .param("body", "No"))
+                .andExpect(status().isForbidden());
     }
 
     private static String email(String prefix) {
